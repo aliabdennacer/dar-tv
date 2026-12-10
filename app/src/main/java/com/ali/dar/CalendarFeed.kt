@@ -122,7 +122,7 @@ object CalendarFeed {
         val start = parseDt(startRaw, e["DTSTART_P"] ?: "", zone) ?: return
         val end = e["DTEND"]?.let { parseDt(it, e["DTEND_P"] ?: "", zone) }
         val dur = if (end != null) end.ms - start.ms else 0L
-        val title = (e["SUMMARY"] ?: "").replace("\\,", ",").replace("\;", ";").replace("\\n", " ")
+        val title = (e["SUMMARY"] ?: "").replace("\\,", ",").replace("\\;", ";").replace("\\n", " ")
         val fromMs = from.atStartOfDay(zone).toInstant().toEpochMilli()
         val toMs = to.atStartOfDay(zone).toInstant().toEpochMilli()
 
