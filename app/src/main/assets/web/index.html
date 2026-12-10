@@ -210,6 +210,8 @@ body.night #stage{opacity:0}
 
 body.focus #right{position:fixed;inset:0;border-radius:0;z-index:5}
 body.focus #focus-clock{display:block}
+body.focus #pdate{top:7.5rem}
+body.camfull #pdate,body.camfull #verse,body.camfull #np{display:none}
 #focus-clock{display:none;position:fixed;top:2rem;inset-inline-start:2.4rem;z-index:6;font-size:3.4rem;font-weight:300;
   text-shadow:0 .2rem 1.2rem rgba(0,0,0,.6)}
 </style>
@@ -470,13 +472,15 @@ function tick(){
 
 function dayTimes(n){
   const td = S.prayers.today, tm = S.prayers.tomorrow;
-  return n > td.isha + 45*60000 ? {times: tm, tomorrow: true} : {times: td, tomorrow: false};
+  const end = td.isha + ((+(cfg.iqama||{}).isha || 0) + 1) * 60000;
+  return n > end ? {times: tm, tomorrow: true} : {times: td, tomorrow: false};
 }
 
 function renderPrayers(n, d, hj){
   const {times, tomorrow} = dayTimes(n);
   const ramadan = hj.m === 9, friday = d.getDay() === 5 && !tomorrow;
   let next = ORDER.find(p => times[p] > n) || 'fajr';
+  const nextAt = times[next] > n ? times[next] : S.prayers.tomorrow.fajr;
   let iqama = null;
   for (const p of ADHANS){
     const m = +((cfg.iqama||{})[p]) || 0;
@@ -503,7 +507,7 @@ function renderPrayers(n, d, hj){
     const p = el.dataset.p;
     let cls = 'p ' + p, status = '';
     if (iqama === p){ cls += ' iqama'; status = `${t('iqamaIn')} ${fmtCount(times[p] + (+cfg.iqama[p])*60000 - n)}`; }
-    else if (p === next){ cls += ' next'; status = `${t('in')} ${fmtCount(times[p] - n)}`; }
+    else if (p === next && !iqama){ cls += ' next'; status = `${t('in')} ${fmtCount(nextAt - n)}`; }
     else if (times[p] < n) cls += ' past';
     if (ramadan && p === 'fajr' && !status) status = `${t('imsak')} ${fmtTime(times.fajr - 10*60000)}`;
     if (el.className !== cls) el.className = cls;
@@ -513,7 +517,7 @@ function renderPrayers(n, d, hj){
   renderArc(n);
 
   // chips: next prayer, second clock, friday / adhkar
-  const nt = times[next];
+  const nt = nextAt;
   const chips = [];
   chips.push(`<span class="chip gold">${t('next')} · <b>${PN[lang][next==='dhuhr'&&friday?'jumuah':next]}</b> ${fmtCount(nt - n)}</span>`);
   if (cfg.secondTz){
@@ -668,7 +672,8 @@ function renderNight(n, d){
   const mi = moonIcon(n); if ($('#n-moon').dataset.i !== mi){ $('#n-moon').dataset.i = mi; $('#n-moon').src = `/web/icons/${mi}.svg`; }
   const {times} = dayTimes(n);
   const next = ORDER.find(p => p!=='sunrise' && times[p] > n) || 'fajr';
-  $('#n-line').textContent = `${PN[lang][next]} ${fmtTime(times[next])} · ${hijri(n).s}`;
+  const at = times[next] > n ? times[next] : S.prayers.tomorrow.fajr;
+  $('#n-line').textContent = `${PN[lang][next]} ${fmtTime(at)} · ${hijri(n).s}`;
 }
 
 /* ---------- adhan overlay ---------- */
@@ -694,7 +699,7 @@ function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.ran
 function setPhotos(list){
   const k = JSON.stringify(list);
   if (k === photoSrc) return;
-  const added = list.filter(x => !photoList.includes(x));
+  const added = photoList.length ? list.filter(x => !photoList.includes(x)) : [];
   photoSrc = k;
   photoList = shuffle(list.slice());
   // "On this day": photos taken on today's date in earlier years come first
@@ -760,9 +765,10 @@ const camImg = $('#cam img');
 function applyCamera(){
   const url = (cfg.cameraUrl||'').trim(), cam = $('#cam');
   const show = url && (cfg.cameraMode === 'pip' || camFull);
-  if (!show){ cam.hidden = true; camImg.removeAttribute('src'); camImg.dataset.src = ''; return; }
+  if (!show){ document.body.classList.remove('camfull'); cam.hidden = true; camImg.removeAttribute('src'); camImg.dataset.src = ''; return; }
   cam.hidden = false;
   cam.classList.toggle('full', camFull);
+  document.body.classList.toggle('camfull', camFull);
   if (camImg.dataset.src !== url){ camImg.dataset.src = url; $('#cam .err').hidden = true; camImg.src = url; }
 }
 camImg.addEventListener('load', () => { $('#cam .err').hidden = true; camImg.style.visibility = ''; });
