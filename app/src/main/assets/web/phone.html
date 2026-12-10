@@ -18,7 +18,7 @@ main{max-width:640px;margin:0 auto;padding:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 h2{font-size:15px;margin:0 0 12px;color:var(--gold);font-weight:600;letter-spacing:.02em}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input[type=text],input[type=number],input[type=url],input[type=time],select,textarea{width:100%;background:#0e1118;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}
+input[type=text],input[type=number],input[type=url],input[type=time],input[type=date],select,textarea{width:100%;background:#0e1118;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}
 textarea{min-height:76px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -46,6 +46,22 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .pill.ok{color:var(--ok);border-color:#24533a}
 #savebar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(11,14,20,.95);border-top:1px solid var(--line);display:flex;gap:10px;justify-content:center}
 #savebar button{flex:1;max-width:610px}
+.items{list-style:none;margin:10px 0 0;padding:0}
+.items li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.items li:last-child{border:0}
+.items li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.items li small{color:var(--muted)}
+.items li button{padding:6px 10px;border-radius:9px;font-size:13px}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input{flex:1}
+.days{display:flex;gap:4px;margin-top:6px}
+.days label{margin:0;flex:1;text-align:center;background:#0e1118;border:1px solid var(--line);border-radius:8px;padding:7px 0;color:var(--text);font-size:13px}
+.days input{display:none}
+.days label:has(input:checked){background:var(--gold);color:#1a1205;border-color:var(--gold)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:10px 6px;font-size:13.5px}
+.seg button.on{background:var(--gold);color:#1a1205;font-weight:600}
+.np{font-size:14px;color:var(--gold);margin-top:8px;min-height:20px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1d2230;border:1px solid var(--line);padding:10px 16px;border-radius:12px;transition:.3s;font-size:14px;z-index:10}
 #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
@@ -62,6 +78,58 @@ input[type=range]{width:100%;accent-color:var(--gold)}
       <select id="msgSecs"><option value="60">1 minute</option><option value="300" selected>5 minutes</option><option value="1800">30 minutes</option><option value="7200">2 hours</option></select></div>
     <div style="display:flex;align-items:flex-end;gap:8px"><button class="primary" style="flex:1" onclick="sendMsg()">Send</button><button onclick="clearMsg()">Clear</button></div>
   </div>
+</section>
+
+<section>
+  <h2>🎵 Sound on the TV</h2>
+  <div class="seg" id="kinds">
+    <button data-k="radio">📻 Quran radio</button><button data-k="white">White noise</button><button data-k="pink">Soft noise</button>
+    <button data-k="brown">Deep noise</button><button data-k="ocean">🌊 Ocean</button><button data-k="lullaby">🎶 Lullaby</button>
+  </div>
+  <div id="radioBox">
+    <label>Station</label>
+    <input type="text" id="rq" placeholder="Search reciter or station…" oninput="filterRadios()">
+    <select id="rsel" size="5" style="margin-top:6px"></select>
+    <div class="hint">Stations from mp3quran.net. Or paste your own stream address:</div>
+    <input type="url" id="rcustom" placeholder="https://…" style="margin-top:6px">
+  </div>
+  <div class="grid2">
+    <div><label>Sleep timer</label><select id="ptimer"><option value="0">Off</option><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="480">All night</option></select></div>
+    <div><label>Volume: <b id="pvolv">50</b>%</label><input type="range" id="pvol" min="5" max="100" step="5" value="50" oninput="$('#pvolv').textContent=this.value" onchange="if(S&&S.player)play()"></div>
+  </div>
+  <div class="btns"><button class="primary" onclick="play()">▶ Play on TV</button><button onclick="stopSound()">■ Stop</button></div>
+  <div class="np" id="npnow"></div>
+  <div class="hint">Sound pauses by itself during the adhan. ⏯ on the remote stops it.</div>
+</section>
+
+<section>
+  <h2>🛒 Shopping list</h2>
+  <div class="addrow"><input type="text" id="shopIn" placeholder="Add item…" onkeydown="if(event.key==='Enter')addItem('shopping','shopIn')"><button class="primary" onclick="addItem('shopping','shopIn')">Add</button></div>
+  <ul class="items" id="shopList"></ul>
+</section>
+
+<section>
+  <h2>✅ To do</h2>
+  <div class="addrow"><input type="text" id="todoIn" placeholder="Add task…" onkeydown="if(event.key==='Enter')addItem('todo','todoIn')"><button class="primary" onclick="addItem('todo','todoIn')">Add</button></div>
+  <ul class="items" id="todoList"></ul>
+</section>
+
+<section>
+  <h2>⏰ Reminders</h2>
+  <div class="grid2"><div><label>Time</label><input type="time" id="remTime"></div><div><label>Text</label><input type="text" id="remText" placeholder="Take out the trash"></div></div>
+  <label>Days (none = every day)</label>
+  <div class="days" id="remDays"></div>
+  <div class="btns"><button class="primary" onclick="addReminder()">Add reminder</button></div>
+  <ul class="items" id="remList"></ul>
+  <div class="hint">The TV shows the reminder for 5 minutes with a soft chime.</div>
+</section>
+
+<section>
+  <h2>⏳ Countdowns</h2>
+  <div class="grid2"><div><label>Title</label><input type="text" id="cdTitle" placeholder="Trip to Madrid"></div><div><label>Date</label><input type="date" id="cdDate"></div></div>
+  <div class="btns"><button class="primary" onclick="addCountdown()">Add countdown</button></div>
+  <ul class="items" id="cdList"></ul>
+  <div class="hint">Ramadan, Eid, Arafah, Hijri new year and Ashura are added automatically.</div>
 </section>
 
 <section>
@@ -127,6 +195,19 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <label>Exchange rates (from QAR)</label><input type="text" id="currencies" placeholder="MAD,USD">
   <div class="switch"><span>Show verse / dhikr on photos</span><input type="checkbox" id="showVerse"></div>
   <div class="switch"><span>Open Dar when the TV starts</span><input type="checkbox" id="launchOnBoot"></div>
+  <div class="switch"><span>Islamic occasions & sunnah fast reminders</span><input type="checkbox" id="occasions"></div>
+  <div class="switch"><span>Word of the day (English · Arabic · French)</span><input type="checkbox" id="wordOfDay"></div>
+  <div class="switch"><span>News headlines</span><input type="checkbox" id="showNews"></div>
+  <label>News feed (RSS) — empty = Al Jazeera in the TV language</label><input type="url" id="newsUrl" placeholder="https://www.aljazeera.com/xml/rss/all.xml">
+  <label>Info card changes every (seconds)</label><input type="number" id="panelSeconds" min="8" max="120">
+</section>
+
+<section>
+  <h2>⚽ Football</h2>
+  <label>Team</label>
+  <select id="teamPreset" onchange="pickTeam()"><option value="">None</option><option value="133738|Real Madrid">Real Madrid</option><option value="133739|Barcelona">Barcelona</option><option value="133604|Arsenal">Arsenal</option><option value="custom">Other team…</option></select>
+  <div class="grid2"><div><label>Team ID</label><input type="text" id="teamId" inputmode="numeric"></div><div><label>Name on TV</label><input type="text" id="teamName"></div></div>
+  <div class="hint">Other teams: find the team on thesportsdb.com and copy the number from its page address. Data from TheSportsDB (free).</div>
 </section>
 
 <section>
@@ -189,7 +270,11 @@ async function load(){
     const el = $('#'+id); if (el) el.value = c[id] ?? '';
   }
   $('#clock24').value = String(!!c.clock24);
-  for (const id of ['wakeScreen','showVerse','launchOnBoot']) $('#'+id).checked = !!c[id];
+  for (const id of ['wakeScreen','showVerse','launchOnBoot','occasions','wordOfDay','showNews']) $('#'+id).checked = c[id] !== false;
+  for (const id of ['newsUrl','panelSeconds','teamId','teamName']) $('#'+id).value = c[id] ?? '';
+  const tp = Array.from($('#teamPreset').options).find(o => o.value.startsWith(c.teamId + '|'));
+  $('#teamPreset').value = c.teamId ? (tp ? tp.value : 'custom') : '';
+  renderLists(); renderPlayer();
   $('#volv').textContent = c.adhanVolume;
   $('#preset').innerHTML = '<option value="">Custom</option>' + PRESETS.map((p,i)=>`<option value="${i}" ${p[0]===c.city?'selected':''}>${p[0]}</option>`).join('');
   $('#prows').innerHTML = PRAYERS.map(p => `<div class="prow"><span>${LABEL[p]}<br><span class="tm">${fmt(S.prayers.today[p])}</span></span>
@@ -221,6 +306,9 @@ async function save(){
     secondLabel: $('#secondLabel').value.trim(), secondTz: $('#secondTz').value,
     nightStart: $('#nightStart').value, nightEnd: $('#nightEnd').value, currencies: $('#currencies').value,
     cameraUrl: $('#cameraUrl').value.trim(), cameraMode: $('#cameraMode').value, icsUrl: $('#icsUrl').value.trim(),
+    occasions: $('#occasions').checked, wordOfDay: $('#wordOfDay').checked, showNews: $('#showNews').checked,
+    newsUrl: $('#newsUrl').value.trim(), panelSeconds: +$('#panelSeconds').value || 20,
+    teamId: $('#teamId').value.trim(), teamName: $('#teamName').value.trim(),
     adjust:{}, iqama:{}, adhanOn:{}
   };
   const i = $('#preset').value; c.city = i==='' ? 'Custom' : PRESETS[+i][0];
@@ -258,7 +346,8 @@ async function uploadPhotos(files){
     $('#pstatus').textContent = `Uploading ${done+1} of ${list.length}…`;
     try {
       const blob = await resize(f);
-      await api('/api/photos?name=' + encodeURIComponent('p_' + Date.now() + '_' + done + '.jpg'), 'PUT', blob);
+      const taken = f.lastModified && f.lastModified < Date.now() ? f.lastModified : Date.now();
+      await api('/api/photos?name=' + encodeURIComponent('p_' + taken + '_' + Date.now().toString(36) + done + '.jpg'), 'PUT', blob);
     } catch(e){ failed++; }
     done++;
   }
@@ -273,6 +362,90 @@ async function uploadAudio(file, type){
   try { await api('/api/adhan-audio?type='+type,'PUT',file); toast('Adhan saved ✓'); load(); }
   catch(e){ toast('Upload failed'); }
 }
+
+/* ---------- lists, reminders, countdowns (saved instantly) ---------- */
+const DAYN = ['S','M','T','W','T','F','S'];
+$('#remDays').innerHTML = DAYN.map((d,i) => `<label><input type="checkbox" value="${i}">${d}</label>`).join('');
+function esc(x){ return String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+async function patch(obj){ try { await api('/api/config','POST',obj); Object.assign(S.config, obj); renderLists(); } catch(e){ toast('Could not reach the TV'); } }
+function renderLists(){
+  const c = S.config;
+  const li = (key, arr) => arr.map((x,i) => `<li><span>${esc(x)}</span><button onclick="removeAt('${key}',${i})">✕</button></li>`).join('');
+  $('#shopList').innerHTML = li('shopping', c.shopping||[]);
+  $('#todoList').innerHTML = li('todo', c.todo||[]);
+  $('#remList').innerHTML = (c.reminders||[]).map((r,i) => `<li><span><b>${esc(r.time)}</b> ${esc(r.text)}<br><small>${r.days&&r.days.length ? r.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ') : 'Every day'}</small></span><button onclick="removeAt('reminders',${i})">✕</button></li>`).join('');
+  $('#cdList').innerHTML = (c.countdowns||[]).map((x,i) => `<li><span>${esc(x.title)}<br><small>${esc(x.date)}</small></span><button onclick="removeAt('countdowns',${i})">✕</button></li>`).join('');
+}
+function addItem(key, inputId){
+  const v = $('#'+inputId).value.trim(); if (!v) return;
+  $('#'+inputId).value = '';
+  patch({[key]: (S.config[key]||[]).concat([v])});
+}
+function removeAt(key, i){ const a = (S.config[key]||[]).slice(); a.splice(i,1); patch({[key]: a}); }
+function addReminder(){
+  const time = $('#remTime').value, text = $('#remText').value.trim();
+  if (!time || !text){ toast('Add a time and a text'); return; }
+  const days = Array.from(document.querySelectorAll('#remDays input:checked')).map(x => +x.value);
+  $('#remText').value = ''; document.querySelectorAll('#remDays input').forEach(x => x.checked = false);
+  patch({reminders: (S.config.reminders||[]).concat([{time, text, days}])});
+}
+function addCountdown(){
+  const title = $('#cdTitle').value.trim(), date = $('#cdDate').value;
+  if (!title || !date){ toast('Add a title and a date'); return; }
+  $('#cdTitle').value = '';
+  patch({countdowns: (S.config.countdowns||[]).concat([{title, date}])});
+}
+function pickTeam(){
+  const v = $('#teamPreset').value;
+  if (v === 'custom'){ $('#teamId').focus(); return; }
+  const [id, name] = v ? v.split('|') : ['',''];
+  $('#teamId').value = id; $('#teamName').value = name || '';
+}
+
+/* ---------- sound ---------- */
+let kind = 'radio', radios = [];
+document.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { kind = b.dataset.k; renderKinds(); });
+function renderKinds(){
+  document.querySelectorAll('#kinds button').forEach(b => b.classList.toggle('on', b.dataset.k === kind));
+  $('#radioBox').hidden = kind !== 'radio';
+  if (kind === 'radio' && !radios.length) loadRadios();
+}
+async function loadRadios(){
+  $('#rsel').innerHTML = '<option>Loading…</option>';
+  try {
+    const r = await (await fetch('/api/proxy?u=' + encodeURIComponent('https://www.mp3quran.net/api/v3/radios?language=eng'))).json();
+    radios = (r.radios||[]).filter(x => x.url).sort((a,b) => a.name.localeCompare(b.name));
+    filterRadios();
+  } catch(e){ $('#rsel').innerHTML = '<option>Could not load stations — paste a stream address below</option>'; }
+}
+function filterRadios(){
+  const q = $('#rq').value.trim().toLowerCase();
+  const list = radios.filter(x => !q || x.name.toLowerCase().includes(q)).slice(0, 200);
+  const cur = S && S.config.radioUrl;
+  $('#rsel').innerHTML = list.map(x => `<option value="${esc(x.url)}" ${x.url===cur?'selected':''}>${esc(x.name)}</option>`).join('');
+}
+async function play(){
+  const body = {kind: kind === 'radio' || kind === 'lullaby' ? kind : 'noise', type: kind, minutes: +$('#ptimer').value, volume: +$('#pvol').value};
+  if (kind === 'radio'){
+    const custom = $('#rcustom').value.trim(), opt = $('#rsel').selectedOptions[0];
+    body.url = custom || (opt && opt.value);
+    body.name = custom ? 'Quran radio' : (opt ? opt.textContent : '');
+    if (!body.url || !/^https?:/.test(body.url)){ toast('Pick a station first'); return; }
+    api('/api/config','POST',{radioUrl: body.url, radioName: body.name}).catch(()=>{});
+  }
+  try { await api('/api/player','POST',body); toast('Playing on the TV'); load(); } catch(e){ toast('Could not reach the TV'); }
+}
+async function stopSound(){ await api('/api/player','DELETE'); toast('Stopped'); load(); }
+function renderPlayer(){
+  const p = S.player;
+  if (!p){ $('#npnow').textContent = ''; return; }
+  const names = {white:'White noise',pink:'Soft noise',brown:'Deep noise',ocean:'Ocean waves'};
+  let t = p.kind === 'radio' ? (p.name||'Quran radio') : p.kind === 'lullaby' ? 'Lullaby' : names[p.type];
+  if (p.until > 0) t += ` · ${Math.max(1, Math.ceil((p.until - Date.now())/60000))} min left`;
+  $('#npnow').textContent = '♪ Now playing: ' + t;
+  if (p.volume){ $('#pvol').value = p.volume; $('#pvolv').textContent = p.volume; }
+}
+renderKinds();
 
 load();
 setInterval(async () => { try { await fetch('/api/state',{cache:'no-store'}); $('#dot').classList.add('on'); } catch(e){ $('#dot').classList.remove('on'); } }, 15000);

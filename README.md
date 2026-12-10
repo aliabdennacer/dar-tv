@@ -11,6 +11,11 @@ Turns a TV with an Android TV stick (built for the Xiaomi TV Stick) into a home 
 - **Camera**: use a spare phone as an IP camera and show it in a corner or full screen
 - **Messages** from your phone to the TV ("Dinner is ready 🍽️")
 - Night mode (dim clock only), burn-in protection, and the dashboard can run as the **TV screensaver**
+- **Rotating info card** that cycles through Calendar, Shopping list, To do, Countdowns, Word of the day (EN · AR · FR), News headlines and Football (your team's last result and next match)
+- **Islamic occasions**: countdowns to Ramadan, Eid, Arafah, the Hijri new year and Ashura, plus White Days and Monday/Thursday fast reminders
+- **Timed reminders** from your phone (for example "Take out the trash" at 8 pm on Sundays), with a chime
+- **Sound on the TV**: Quran radio (stations from mp3quran.net), white, soft and deep noise, ocean waves or a music-box lullaby, with a sleep timer. It pauses for the adhan
+- **Photo dates** and "On this day" memories
 - English and Arabic (full RTL)
 
 ## Get the app
@@ -51,6 +56,7 @@ Install **IP Webcam** on an old Android phone and tap *Start server*. On the pho
 | OK | Stop the adhan · show or hide the camera full screen |
 | ◀ ▶ | Previous or next photo |
 | ▼ / ▲ | Photos full screen / back to the dashboard |
+| ⏯ | Stop the TV sound (radio, noise or lullaby) |
 
 ## Project layout
 
@@ -58,4 +64,4 @@ Install **IP Webcam** on an old Android phone and tap *Start server*. On the pho
 - `app/src/main/assets/web/phone.html`: the phone settings page
 - `app/src/main/java/com/ali/dar/`: the Android side: local web server, prayer calculation, adhan alarms, screensaver
 
-The app uses no third-party libraries. Weather comes from Open-Meteo and exchange rates from open.er-api.com, and neither needs an API key.
+The app uses no third-party libraries. Weather comes from Open-Meteo, exchange rates from open.er-api.com, news from Al Jazeera RSS, football from TheSportsDB (free key) and Quran radio from mp3quran.net. None of them needs an API key.

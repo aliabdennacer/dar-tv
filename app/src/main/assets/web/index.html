@@ -60,8 +60,43 @@ body{
 .w-day svg{width:1.7rem;height:1.7rem;color:var(--text);flex:none}
 .w-day b{color:var(--text);font-weight:500}
 
-/* ---------- agenda ---------- */
-#agenda{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.8rem}
+/* ---------- info panel (rotating pages) ---------- */
+#panel{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.8rem}
+.ph-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.dots{display:flex;gap:.45rem}
+.dots i{width:.5rem;height:.5rem;border-radius:50%;background:rgba(255,255,255,.14);transition:background .4s}
+.dots i.on{background:var(--gold)}
+#pn-body{flex:1;min-height:0;overflow:hidden;transition:opacity .5s}
+#pn-body.fade{opacity:0}
+.list{list-style:none;display:flex;flex-direction:column;gap:.75rem}
+.list li{display:flex;flex-direction:column;gap:.1rem}
+.list.bul li{flex-direction:row;align-items:center;gap:.8rem}
+.list.bul li:before{content:'';width:.65rem;height:.65rem;border-radius:.2rem;border:2px solid var(--gold);flex:none}
+.cd{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.cd .ct{font-size:1.3rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd small{display:block;color:var(--muted);font-size:1rem}
+.cd b{font-size:1.9rem;font-weight:300;color:var(--gold);white-space:nowrap}
+.cd b small{display:inline;font-size:1rem;margin-inline-start:.3rem}
+.word{display:flex;flex-direction:column;gap:.5rem;padding-top:.3rem}
+.word .w1{font-size:3.3rem;font-weight:300;line-height:1.1}
+.word .w2{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:2.6rem;color:var(--gold);line-height:1.4;direction:rtl;text-align:left}
+[dir=rtl] .word .w2{text-align:right}
+.word .w3{font-size:2rem;color:var(--muted);font-style:italic}
+.word .lbl{font-size:.95rem;color:var(--faint);letter-spacing:.1rem;text-transform:uppercase}
+.news .ag-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;font-size:1.25rem}
+.match{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1.1rem}
+.match .teams{font-size:1.45rem;line-height:1.3}
+.match .score{color:var(--gold);font-weight:500;padding:0 .4rem}
+#np{position:absolute;top:1.2rem;inset-inline-end:1.2rem;z-index:4;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);
+  border-radius:99rem;padding:.45rem 1.1rem;font-size:1.1rem;display:flex;gap:.7rem;align-items:center;unicode-bidi:plaintext}
+#np .eq{display:flex;gap:3px;align-items:flex-end;height:1rem}
+#np .eq i{width:3px;height:.4rem;background:var(--gold);animation:eq 1s infinite ease-in-out}
+#np .eq i:nth-child(2){animation-delay:.25s}
+#np .eq i:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:.3rem}50%{height:1rem}}
+#pdate{position:absolute;top:1.2rem;inset-inline-start:1.2rem;z-index:4;background:rgba(0,0,0,.45);border-radius:99rem;
+  padding:.35rem .95rem;font-size:1.05rem;color:rgba(255,255,255,.88)}
+#pdate.otd{background:rgba(217,178,111,.9);color:#1a1205;font-weight:600}
 .h{font-size:1.05rem;letter-spacing:.14rem;text-transform:uppercase;color:var(--faint);font-weight:600}
 [dir=rtl] .h{letter-spacing:0}
 #ag-list{list-style:none;display:flex;flex-direction:column;gap:.75rem}
@@ -177,9 +212,9 @@ body.focus #focus-clock{display:block}
       <div class="w-days" id="w-days"></div>
     </div>
 
-    <div class="card" id="agenda">
-      <div class="h" data-t="upcoming">Upcoming</div>
-      <ul id="ag-list"></ul>
+    <div class="card" id="panel">
+      <div class="ph-head"><div class="h" id="pn-title"></div><div class="dots" id="pn-dots"></div></div>
+      <div id="pn-body"></div>
     </div>
 
     <div id="foot"><span id="fx"></span><span id="url"></span></div>
@@ -193,6 +228,8 @@ body.focus #focus-clock{display:block}
       <div class="small" data-t="openPhone">Open this address on your phone (same Wi-Fi)</div>
       <div class="url" id="empty-url"></div>
     </div>
+    <div id="pdate" hidden></div>
+    <div id="np" hidden><span class="eq"><i></i><i></i><i></i></span><span id="np-t"></span></div>
     <div id="verse" hidden><div class="ar"></div><div class="en"></div><div class="ref"></div></div>
     <div id="cam" hidden><img alt=""><div class="err" hidden></div><div class="lbl"><i></i><span data-t="camera">Camera</span></div></div>
   </section>
@@ -211,6 +248,7 @@ body.focus #focus-clock{display:block}
   <div class="hint" data-t="stopHint">Press OK on the remote to stop</div>
 </div>
 
+<audio id="radio" preload="none"></audio>
 <div id="night" hidden><div class="ninner"><div class="nclock num" id="n-clock"></div><div class="nline num" id="n-line"></div></div></div>
 
 <script>
@@ -224,13 +262,21 @@ const T = {
       adhan:'Adhan',allDay:'All day',noEvents:'Nothing in the next 3 weeks',calHint:'Add your Google Calendar from the phone page',
       feels:'Feels',hum:'Humidity',wind:'Wind',air:'Air',dusty:'Dusty',kahf:'Friday · Surah Al-Kahf',morning:'Morning adhkar',
       evening:'Evening adhkar',iftar:'Iftar',imsak:'Imsak',next:'Next',settings:'Settings',camOff:'Camera not reachable',
-      aqi:['Good','Moderate','Sensitive','Unhealthy','Very unhealthy']},
+      aqi:['Good','Moderate','Sensitive','Unhealthy','Very unhealthy'],
+      shopping:'Shopping list',todo:'To do',countdowns:'Countdowns',word:'Word of the day',news:'Headlines',football:'Football',
+      todayExcl:'Today!',whiteDays:'White days · sunnah fast',monFast:'Tomorrow · Monday fast',thuFast:'Tomorrow · Thursday fast',
+      lastMatch:'Last match',nextMatch:'Next match',onThisDay:'On this day',eid:'Eid Mubarak',in2:'in',
+      radio:'Quran radio',white:'White noise',pink:'Soft noise',brown:'Deep noise',ocean:'Ocean waves',lullaby:'Lullaby',left:'left'},
   ar:{upcoming:'القادم',today:'اليوم',tomorrow:'غدًا',in:'بعد',iqamaIn:'الإقامة بعد',addPhotos:'أضف صور العائلة',
       openPhone:'افتح هذا العنوان على هاتفك (نفس شبكة الواي فاي)',camera:'الكاميرا',stopHint:'اضغط OK في جهاز التحكم للإيقاف',
       adhan:'الأذان',allDay:'طوال اليوم',noEvents:'لا مواعيد في الأسابيع الثلاثة القادمة',calHint:'أضف تقويم Google من صفحة الهاتف',
       feels:'الإحساس',hum:'الرطوبة',wind:'الرياح',air:'الهواء',dusty:'غبار',kahf:'الجمعة · سورة الكهف',morning:'أذكار الصباح',
       evening:'أذكار المساء',iftar:'الإفطار',imsak:'الإمساك',next:'التالي',settings:'الإعدادات',camOff:'تعذّر الوصول للكاميرا',
-      aqi:['جيد','متوسط','حساس','غير صحي','سيئ جدًا']}
+      aqi:['جيد','متوسط','حساس','غير صحي','سيئ جدًا'],
+      shopping:'قائمة التسوق',todo:'المهام',countdowns:'العد التنازلي',word:'كلمة اليوم',news:'الأخبار',football:'كرة القدم',
+      todayExcl:'اليوم!',whiteDays:'الأيام البيض · صيام سنة',monFast:'غدًا صيام الاثنين',thuFast:'غدًا صيام الخميس',
+      lastMatch:'آخر مباراة',nextMatch:'المباراة القادمة',onThisDay:'في مثل هذا اليوم',eid:'عيد مبارك',in2:'بعد',
+      radio:'إذاعة القرآن',white:'ضجيج أبيض',pink:'ضجيج هادئ',brown:'ضجيج عميق',ocean:'أمواج البحر',lullaby:'تهويدة',left:'متبقية'}
 };
 const PN = {
   en:{fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha',jumuah:"Jumu'ah"},
@@ -256,6 +302,25 @@ const VERSES = [
   {q:1,ar:'رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',en:'My Lord, have mercy upon them as they raised me when I was small.',ref:'Al-Isra 17:24'}
 ];
 
+const OCC = [
+  {m:9,d:1,en:'Ramadan',ar:'رمضان'},{m:10,d:1,en:'Eid al-Fitr',ar:'عيد الفطر',eid:1},
+  {m:12,d:9,en:'Day of Arafah',ar:'يوم عرفة'},{m:12,d:10,en:'Eid al-Adha',ar:'عيد الأضحى',eid:1},
+  {m:1,d:1,en:'Islamic New Year',ar:'رأس السنة الهجرية'},{m:1,d:10,en:'Ashura',ar:'عاشوراء'}
+];
+const WORDS = [
+  ['house','بيت','maison'],['water','ماء','eau'],['bread','خبز','pain'],['milk','حليب','lait'],['book','كتاب','livre'],
+  ['door','باب','porte'],['window','نافذة','fenêtre'],['kitchen','مطبخ','cuisine'],['table','طاولة','table'],['chair','كرسي','chaise'],
+  ['bed','سرير','lit'],['car','سيارة','voiture'],['sun','شمس','soleil'],['moon','قمر','lune'],['star','نجمة','étoile'],
+  ['sea','بحر','mer'],['tree','شجرة','arbre'],['flower','وردة','fleur'],['apple','تفاحة','pomme'],['rice','أرز','riz'],
+  ['chicken','دجاج','poulet'],['fish','سمك','poisson'],['egg','بيضة','œuf'],['coffee','قهوة','café'],['tea','شاي','thé'],
+  ['sugar','سكر','sucre'],['salt','ملح','sel'],['family','عائلة','famille'],['mother','أم','mère'],['father','أب','père'],
+  ['child','طفل','enfant'],['friend','صديق','ami'],['school','مدرسة','école'],['work','عمل','travail'],['morning','صباح','matin'],
+  ['night','ليل','nuit'],['today','اليوم','aujourd’hui'],['tomorrow','غدًا','demain'],['yesterday','أمس','hier'],['happy','سعيد','heureux'],
+  ['beautiful','جميل','beau'],['big','كبير','grand'],['small','صغير','petit'],['hot','حار','chaud'],['cold','بارد','froid'],
+  ['open','مفتوح','ouvert'],['closed','مغلق','fermé'],['thank you','شكرًا','merci'],['please','من فضلك','s’il vous plaît'],['hello','مرحبًا','bonjour'],
+  ['goodbye','مع السلامة','au revoir'],['money','مال','argent'],['phone','هاتف','téléphone'],['key','مفتاح','clé'],['shoes','حذاء','chaussures'],
+  ['rain','مطر','pluie'],['road','طريق','route'],['city','مدينة','ville'],['market','سوق','marché'],['doctor','طبيب','médecin']
+];
 const IC = (()=>{
   const w = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const cloudHi = '<path d="M7 14h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 5.6 4.2 4.2 0 0 0 7 14z"/>';
@@ -277,6 +342,10 @@ let S = null, cfg = {}, cfgKey = '', lang = 'en';
 let clockOffset = 0, nightWakeUntil = 0, camFull = false;
 let photoSrc = '[]', photoList = [], photoIdx = -1, slideOn = 0, photoTimer = null;
 let weatherKey = '', calKey = '', verseIdx = Math.floor(Math.random()*VERSES.length);
+let calData = {configured:false, events:[]}, newsItems = [], football = null, panelIdx = 0, panelTimer = null, extKey = '';
+let firedKey = '', localMsg = null, playerKey = '', audioCtx = null, master = null, lullabyTimer = null, sources = [];
+const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const daysTxt = n => lang === 'ar' ? (n===1?'يوم':n===2?'يومان':n<=10?`${n} أيام`:`${n} يومًا`) : (n===1?'1 day':`${n} days`);
 
 const now = () => Date.now() + clockOffset;
 const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
@@ -314,7 +383,7 @@ async function poll(){
     setPhotos(S.photos || []);
     $('#url').textContent = '⚙ ' + S.phoneUrl.replace('http://','');
     $('#empty-url').textContent = S.phoneUrl;
-    renderBanner();
+    applyPlayer();
     tick();
   } catch(e){}
 }
@@ -331,6 +400,11 @@ function applyConfig(){
   const wk = cfg.lat+','+cfg.lng+','+lang;
   if (wk !== weatherKey){ weatherKey = wk; loadWeather(); loadFx(); }
   if ((cfg.icsUrl||'')+lang !== calKey){ calKey = (cfg.icsUrl||'')+lang; loadCalendar(); }
+  const ek = [lang, cfg.showNews, cfg.newsUrl, cfg.teamId, cfg.teamName].join('|');
+  if (ek !== extKey){ extKey = ek; loadNews(); loadFootball(); }
+  clearInterval(panelTimer);
+  panelTimer = setInterval(() => renderPanel(true), Math.max(8, +cfg.panelSeconds || 20) * 1000);
+  renderPanel(false);
   showVerse();
 }
 
@@ -349,6 +423,9 @@ function tick(){
   renderPrayers(n, d, hj);
   renderNight(n, d);
   renderAdhan();
+  checkReminders(n, d);
+  renderBanner();
+  renderNp();
 }
 
 function dayTimes(n){
@@ -392,10 +469,8 @@ function renderPrayers(n, d, hj){
       chips.push(`<span class="chip">${cfg.secondLabel||cfg.secondTz} <b class="num">${s}</b></span>`);
     } catch(e){}
   }
-  const td = S.prayers.today;
-  if (friday && n < td.dhuhr) chips.push(`<span class="chip">${t('kahf')}</span>`);
-  else if (n >= td.fajr && n < td.sunrise + 60*60000) chips.push(`<span class="chip">${t('morning')}</span>`);
-  else if (n >= td.asr && n < td.maghrib) chips.push(`<span class="chip">${t('evening')}</span>`);
+  const ctx = contextChip(n, d, friday, ramadan);
+  if (ctx) chips.push(ctx);
   const ch = chips.join('');
   if ($('#chips').dataset.h !== ch){ $('#chips').innerHTML = ch; $('#chips').dataset.h = ch; }
 }
@@ -430,7 +505,8 @@ function renderAdhan(){
 
 /* ---------- message banner ---------- */
 function renderBanner(){
-  const m = S.message, b = $('#banner');
+  const b = $('#banner');
+  const m = (S.message && S.message.text) ? S.message : (localMsg && localMsg.until > now() ? localMsg : null);
   if (m && m.text){ if (b.textContent !== m.text) b.textContent = m.text; b.classList.add('on'); }
   else b.classList.remove('on');
 }
@@ -443,6 +519,11 @@ function setPhotos(list){
   const added = list.filter(x => !photoList.includes(x));
   photoSrc = k;
   photoList = shuffle(list.slice());
+  // "On this day": photos taken on today's date in earlier years come first
+  const td = new Date(now());
+  const otd = photoList.filter(x => { const ms = photoTaken(x); if (!ms) return false; const d = new Date(ms);
+    return d.getMonth() === td.getMonth() && d.getDate() === td.getDate() && d.getFullYear() < td.getFullYear(); });
+  if (otd.length) photoList = otd.concat(photoList.filter(x => !otd.includes(x)));
   $('#photo-empty').hidden = list.length > 0;
   if (!list.length){ document.querySelectorAll('.slide').forEach(s=>s.classList.remove('on')); return; }
   // show a newly uploaded photo straight away
@@ -463,8 +544,19 @@ function showPhoto(step){
     nxt.classList.remove('on'); void nxt.offsetWidth;
     nxt.classList.add('on'); slides[slideOn].classList.remove('on');
     slideOn ^= 1;
+    photoCaption(photoList[photoIdx]);
   };
   img.src = url;
+}
+function photoTaken(name){ const m = /_(\d{13})_/.exec(name); return m ? +m[1] : 0; }
+function photoCaption(name){
+  const el = $('#pdate'), ms = photoTaken(name);
+  if (!ms){ el.hidden = true; return; }
+  const d = new Date(ms), td = new Date(now());
+  const otd = d.getMonth() === td.getMonth() && d.getDate() === td.getDate() && d.getFullYear() < td.getFullYear();
+  el.textContent = otd ? `${t('onThisDay')} · ${d.getFullYear()}` : d.toLocaleDateString(loc(), {month:'long', year:'numeric'});
+  el.classList.toggle('otd', otd);
+  el.hidden = false;
 }
 function restartPhotoTimer(){
   clearInterval(photoTimer);
@@ -536,7 +628,7 @@ async function loadWeather(){
     }).join('');
     $('#w-days').innerHTML = days;
     $('#weather').hidden = false;
-    fitAgenda();
+    fitPanel();
   } catch(e){ /* offline: keep last */ }
 }
 setInterval(loadWeather, 20*60000);
@@ -552,36 +644,266 @@ async function loadFx(){
 }
 setInterval(loadFx, 6*3600000);
 
-/* ---------- calendar ---------- */
-async function loadCalendar(){
-  const ul = $('#ag-list');
-  try {
-    const r = await (await fetch('/api/calendar', {cache:'no-store'})).json();
-    if (!r.configured){ ul.innerHTML = `<li class="ag-empty">${t('calHint')}</li>`; return; }
-    const n = now();
-    const evs = (r.events||[]).filter(e => e.end > n || (e.allDay && e.start + 86400000 > n)).slice(0, 6);
-    if (!evs.length){ ul.innerHTML = `<li class="ag-empty">${t('noEvents')}</li>`; return; }
-    const today = new Date(n); today.setHours(0,0,0,0);
-    ul.innerHTML = evs.map(e => {
-      const d = new Date(e.start), dd = new Date(e.start); dd.setHours(0,0,0,0);
-      const diff = Math.round((dd - today)/86400000);
-      const day = diff <= 0 ? t('today') : diff === 1 ? t('tomorrow') : d.toLocaleDateString(loc(),{weekday:'short',day:'numeric'});
-      const when = e.allDay ? day : `${day} · ${fmtTime(e.start)}`;
-      const safe = String(e.title).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-      return `<li><span class="ag-when num">${when}</span><span class="ag-title">${safe}</span></li>`;
-    }).join('');
-    fitAgenda();
-  } catch(e){}
+/* ---------- info panel: rotating pages ---------- */
+function fmtDay(ms){
+  const today = new Date(now()); today.setHours(0,0,0,0);
+  const dd = new Date(ms); dd.setHours(0,0,0,0);
+  const diff = Math.round((dd - today)/86400000);
+  return diff <= 0 ? t('today') : diff === 1 ? t('tomorrow') : new Date(ms).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
 }
-setInterval(loadCalendar, 10*60000);
-// hide agenda items that don't fully fit in the card
-function fitAgenda(){
-  const items = Array.from(document.querySelectorAll('#ag-list li'));
+function calHtml(){
+  if (!calData.configured) return `<div class="ag-empty">${t('calHint')}</div>`;
+  const n = now();
+  const evs = (calData.events||[]).filter(e => e.end > n || (e.allDay && e.start + 86400000 > n)).slice(0, 8);
+  if (!evs.length) return `<div class="ag-empty">${t('noEvents')}</div>`;
+  return `<ul class="list">` + evs.map(e => {
+    const when = e.allDay ? fmtDay(e.start) : `${fmtDay(e.start)} · ${fmtTime(e.start)}`;
+    return `<li><span class="ag-when num">${when}</span><span class="ag-title">${esc(e.title)}</span></li>`;
+  }).join('') + `</ul>`;
+}
+function bulHtml(arr){ return `<ul class="list bul">` + arr.map(x => `<li><span class="ag-title">${esc(x)}</span></li>`).join('') + `</ul>`; }
+
+const hFmt = (() => { try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}); } catch(e){ return null; } })();
+function hparts(ms){
+  if (!hFmt) return {m:0, d:0};
+  const p = hFmt.formatToParts(new Date(ms + (Number(cfg.hijriOffset)||0)*86400000));
+  return {m: +p.find(x=>x.type==='month').value, d: +p.find(x=>x.type==='day').value};
+}
+let occCache = {key:'', list:[]};
+function occasions(n){
+  const key = new Date(n).toDateString() + '|' + cfg.hijriOffset;
+  if (occCache.key === key) return occCache.list;
+  const list = [], base = new Date(n); base.setHours(12,0,0,0);
+  for (let i = 0; i < 400 && list.length < OCC.length; i++){
+    const ms = base.getTime() + i*86400000, h = hparts(ms);
+    const o = OCC.find(x => x.m === h.m && x.d === h.d);
+    if (o && !list.some(x => x.o === o)) list.push({o, days:i, ms});
+  }
+  occCache = {key, list};
+  return list;
+}
+function contextChip(n, d, friday, ramadan){
+  const td = S.prayers.today;
+  const occ = cfg.occasions === false ? [] : occasions(n);
+  const today = occ.find(x => x.days === 0);
+  if (today) return `<span class="chip gold">${today.o[lang]}${today.o.eid ? ' · ' + t('eid') : ''}</span>`;
+  if (friday && n < td.dhuhr) return `<span class="chip">${t('kahf')}</span>`;
+  if (n >= td.fajr && n < td.sunrise + 60*60000) return `<span class="chip">${t('morning')}</span>`;
+  if (n >= td.asr && n < td.maghrib) return `<span class="chip">${t('evening')}</span>`;
+  if (cfg.occasions !== false && !ramadan){
+    const hd = hparts(n).d;
+    if (hd >= 13 && hd <= 15) return `<span class="chip">${t('whiteDays')}</span>`;
+    const wd = d.getDay();
+    if ((wd === 0 || wd === 3) && n >= td.maghrib) return `<span class="chip">${wd === 0 ? t('monFast') : t('thuFast')}</span>`;
+  }
+  const soon = occ.find(x => x.days > 0 && x.days <= 45);
+  if (soon) return `<span class="chip">${soon.o[lang]} · ${t('in2')} ${daysTxt(soon.days)}</span>`;
+  return '';
+}
+function countdownHtml(){
+  const n = now(), today = new Date(n); today.setHours(0,0,0,0);
+  const items = [];
+  for (const c of (cfg.countdowns||[])){
+    if (!c || !c.date) continue;
+    const dt = new Date(c.date + 'T00:00:00');
+    const days = Math.round((dt - today)/86400000);
+    if (days >= 0) items.push({title:c.title, days, ms:dt.getTime()});
+  }
+  if (cfg.occasions !== false) occasions(n).slice(0, 4).forEach(x => items.push({title:x.o[lang], days:x.days, ms:x.ms}));
+  items.sort((a,b) => a.days - b.days);
+  if (!items.length) return '';
+  return `<div class="list">` + items.slice(0, 6).map(x => `<div class="cd"><span class="ct">${esc(x.title)}<small>${new Date(x.ms).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})}</small></span>
+    <b class="num">${x.days === 0 ? t('todayExcl') : daysTxt(x.days)}</b></div>`).join('') + `</div>`;
+}
+function wordHtml(){
+  const d = new Date(now()), start = new Date(d.getFullYear(), 0, 0);
+  const w = WORDS[Math.floor((d - start)/86400000) % WORDS.length];
+  return `<div class="word"><div class="w1">${w[0]}</div><div class="w2">${w[1]}</div><div class="w3">${w[2]}</div>
+    <div class="lbl">English · العربية · Français</div></div>`;
+}
+function newsHtml(){ return `<ul class="list news">` + newsItems.slice(0, 5).map(x => `<li><span class="ag-title">${esc(x)}</span></li>`).join('') + `</ul>`; }
+
+function pages(){
+  const P = [{title:t('upcoming'), html:calHtml()}];
+  if ((cfg.shopping||[]).length) P.push({title:t('shopping'), html:bulHtml(cfg.shopping)});
+  if ((cfg.todo||[]).length) P.push({title:t('todo'), html:bulHtml(cfg.todo)});
+  const cd = countdownHtml(); if (cd) P.push({title:t('countdowns'), html:cd});
+  if (cfg.wordOfDay !== false) P.push({title:t('word'), html:wordHtml()});
+  if (cfg.showNews !== false && newsItems.length) P.push({title:t('news'), html:newsHtml()});
+  if (football) P.push({title:football.title, html:football.html});
+  return P;
+}
+function renderPanel(advance){
+  if (!S) return;
+  const P = pages();
+  if (advance) panelIdx++;
+  const i = panelIdx % P.length, p = P[i], body = $('#pn-body');
+  const swap = () => {
+    $('#pn-title').textContent = p.title;
+    body.innerHTML = p.html;
+    $('#pn-dots').innerHTML = P.length > 1 ? P.map((x, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('') : '';
+    fitPanel();
+    body.classList.remove('fade');
+  };
+  if (advance && P.length > 1){ body.classList.add('fade'); setTimeout(swap, 500); } else swap();
+}
+// hide list rows that don't fully fit in the card
+function fitPanel(){
+  const items = Array.from(document.querySelectorAll('#pn-body li, #pn-body .cd, #pn-body .match'));
   items.forEach(li => li.style.display = '');
-  const bottom = $('#agenda').getBoundingClientRect().bottom - 12;
+  const bottom = $('#pn-body').getBoundingClientRect().bottom + 1;
   for (let i = items.length - 1; i > 0 && items[i].getBoundingClientRect().bottom > bottom; i--) items[i].style.display = 'none';
 }
-setInterval(fitAgenda, 5000);
+setInterval(fitPanel, 5000);
+
+async function loadCalendar(){
+  try { calData = await (await fetch('/api/calendar', {cache:'no-store'})).json(); renderPanel(false); } catch(e){}
+}
+setInterval(loadCalendar, 10*60000);
+
+const proxy = u => fetch('/api/proxy?u=' + encodeURIComponent(u)).then(r => { if (!r.ok) throw new Error(r.status); return r; });
+async function loadNews(){
+  if (cfg.showNews === false){ newsItems = []; return; }
+  const url = (cfg.newsUrl||'').trim() || (lang === 'ar' ? 'https://www.aljazeera.net/rss' : 'https://www.aljazeera.com/xml/rss/all.xml');
+  try {
+    const xml = new DOMParser().parseFromString(await (await proxy(url)).text(), 'text/xml');
+    newsItems = Array.from(xml.querySelectorAll('item, entry')).map(i => ((i.querySelector('title')||{}).textContent||'').trim()).filter(Boolean).slice(0, 8);
+    renderPanel(false);
+  } catch(e){}
+}
+setInterval(loadNews, 30*60000);
+
+function parseTs(e){
+  let s = e.strTimestamp || (e.dateEvent && e.strTime ? e.dateEvent + 'T' + e.strTime : '');
+  if (!s) return 0;
+  if (!/[zZ]$|[+-]\d\d:?\d\d$/.test(s)) s += 'Z';
+  const v = Date.parse(s); return isNaN(v) ? 0 : v;
+}
+async function loadFootball(){
+  const id = String(cfg.teamId||'').trim();
+  if (!id){ football = null; return; }
+  const base = 'https://www.thesportsdb.com/api/v1/json/123/';
+  const get = u => proxy(u).then(r => r.json()).catch(() => ({}));
+  try {
+    const [nx, ls] = await Promise.all([get(base + 'eventsnext.php?id=' + id), get(base + 'eventslast.php?id=' + id)]);
+    const next = (nx.events||[])[0], last = (ls.results||[])[0];
+    if (!next && !last){ football = null; return; }
+    let h = '';
+    if (last) h += `<div class="match"><span class="ag-when">${t('lastMatch')} · ${esc(last.strLeague||'')}</span>
+      <span class="teams">${esc(last.strHomeTeam)} <span class="score num">${esc(last.intHomeScore ?? '')} – ${esc(last.intAwayScore ?? '')}</span> ${esc(last.strAwayTeam)}</span></div>`;
+    if (next){ const ts = parseTs(next);
+      h += `<div class="match"><span class="ag-when num">${t('nextMatch')} · ${ts ? fmtDay(ts) + ' · ' + fmtTime(ts) : esc(next.dateEvent||'')}</span>
+      <span class="teams">${esc(next.strHomeTeam)} – ${esc(next.strAwayTeam)}</span><span class="ag-empty">${esc(next.strLeague||'')}</span></div>`; }
+    football = {title: cfg.teamName || t('football'), html: h};
+    renderPanel(false);
+  } catch(e){}
+}
+setInterval(loadFootball, 30*60000);
+
+/* ---------- timed reminders (set on the phone) ---------- */
+function checkReminders(n, d){
+  const hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  if (hm === firedKey) return;
+  firedKey = hm;
+  for (const r of (cfg.reminders||[])){
+    if (r && r.time === hm && (!r.days || !r.days.length || r.days.includes(d.getDay()))){
+      localMsg = {text: '⏰ ' + r.text, until: n + 5*60000};
+      ding();
+    }
+  }
+}
+
+/* ---------- sound on the TV: Quran radio, noise, lullaby ---------- */
+function ac(){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function ding(){
+  try {
+    const c = ac(), t0 = c.currentTime;
+    [[880,0],[660,.35]].forEach(([f, dt]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0, t0+dt); g.gain.linearRampToValueAtTime(.25, t0+dt+.02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0+dt+1.2); o.connect(g); g.connect(c.destination); o.start(t0+dt); o.stop(t0+dt+1.3);
+    });
+  } catch(e){}
+}
+function noiseBuffer(type){
+  const c = ac(), len = c.sampleRate * 6, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+  for (let i = 0; i < len; i++){
+    const w = Math.random()*2 - 1;
+    if (type === 'white') d[i] = w * .3;
+    else if (type === 'pink'){
+      b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856;
+      b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898; d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.06; b6=w*.115926;
+    } else { last = (last + .02*w)/1.02; d[i] = last * 2.4; }
+  }
+  return b;
+}
+const TWINKLE = 'C C G G A A G- F F E E D D C- G G F F E E D- G G F F E E D- C C G G A A G- F F E E D D C-'.split(' ');
+const NOTE = {C:523.25, D:587.33, E:659.25, F:698.46, G:783.99, A:880};
+function bell(c, f, t, dur, out){
+  for (const [m, a] of [[1,1],[2.01,.3],[3.98,.1]]){
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = f*m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16*a, t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001, t+dur); o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+.05);
+  }
+}
+function startLullaby(out){
+  const c = ac(), q = .62;
+  const total = TWINKLE.reduce((s, n) => s + (n.endsWith('-') ? 2 : 1), 0) * q + 3;
+  let t0 = c.currentTime + .3;
+  const once = () => { let t = t0; for (const n of TWINKLE){ const dur = (n.endsWith('-') ? 2 : 1) * q; bell(c, NOTE[n[0]], t, dur*2.4, out); t += dur; } t0 += total; };
+  once();
+  lullabyTimer = setInterval(() => { if (t0 - c.currentTime < total) once(); }, 2000);
+}
+function stopAudio(){
+  const a = $('#radio'); a.pause(); a.removeAttribute('src'); a.load(); a.onerror = null;
+  clearInterval(lullabyTimer); lullabyTimer = null;
+  sources.forEach(x => { try { x.stop(); } catch(e){} }); sources = [];
+  if (master){ try { master.disconnect(); } catch(e){} master = null; }
+}
+function startAudio(p){
+  const vol = Math.max(0, Math.min(100, +p.volume || 50)) / 100;
+  if (p.kind === 'radio'){
+    const a = $('#radio');
+    a.volume = vol; a.src = p.url;
+    a.onerror = () => setTimeout(() => { if (playerKey && a.getAttribute('src')){ a.load(); a.play().catch(()=>{}); } }, 5000);
+    a.play().catch(()=>{});
+    return;
+  }
+  const c = ac();
+  master = c.createGain(); master.gain.value = vol; master.connect(c.destination);
+  if (p.kind === 'lullaby'){ startLullaby(master); return; }
+  const src = c.createBufferSource();
+  src.buffer = noiseBuffer(p.type === 'ocean' ? 'brown' : p.type); src.loop = true;
+  if (p.type === 'ocean'){
+    const swell = c.createGain(); swell.gain.value = .6;
+    const lfo = c.createOscillator(), depth = c.createGain();
+    lfo.frequency.value = .09; depth.gain.value = .4; lfo.connect(depth); depth.connect(swell.gain); lfo.start(); sources.push(lfo);
+    src.connect(swell); swell.connect(master);
+  } else src.connect(master);
+  src.start(); sources.push(src);
+}
+function applyPlayer(){
+  const p = (S.adhan && S.adhan.playing) ? null : S.player;
+  const key = p ? [p.kind, p.type, p.url, p.since].join('|') : '';
+  if (key !== playerKey){ stopAudio(); playerKey = key; if (p) startAudio(p); }
+  else if (p){
+    const vol = Math.max(0, Math.min(100, +p.volume || 50)) / 100;
+    if (p.kind === 'radio') $('#radio').volume = vol; else if (master) master.gain.value = vol;
+  }
+}
+function renderNp(){
+  const p = S && S.player, el = $('#np');
+  if (!p){ el.hidden = true; return; }
+  let txt = p.kind === 'radio' ? (p.name || t('radio')) : p.kind === 'lullaby' ? t('lullaby') : t(p.type || 'white');
+  if (p.until > 0){ const m = Math.max(1, Math.ceil((p.until - now())/60000)); txt += lang === 'ar' ? ` · متبقٍ ${m} د` : ` · ${m} min left`; }
+  $('#np-t').textContent = txt;
+  el.hidden = false;
+}
 
 /* ---------- remote control ---------- */
 document.addEventListener('keydown', e => {
@@ -595,6 +917,8 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const fwd = (k === 'ArrowRight') !== (lang === 'ar');
     showPhoto(fwd ? 1 : -1); restartPhotoTimer();
+  } else if (k === 'MediaPlayPause' || k === 'MediaStop' || k === 'MediaPause'){
+    e.preventDefault(); fetch('/api/player', {method:'DELETE'}).then(poll);
   } else if (k === 'ArrowDown'){
     e.preventDefault(); document.body.classList.add('focus');
   } else if (k === 'ArrowUp'){

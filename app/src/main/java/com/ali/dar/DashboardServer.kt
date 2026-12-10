@@ -28,6 +28,7 @@ import kotlin.concurrent.thread
 class DashboardServer(private val ctx: Context, private val port: Int) {
     private val pool = Executors.newFixedThreadPool(8)
     @Volatile private var message: JSONObject? = null
+    @Volatile private var player: JSONObject? = null
 
     private val photosDir: File
         get() = File(ctx.filesDir, "photos").apply { mkdirs() }
@@ -133,7 +134,7 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
 
     private fun send(out: OutputStream, code: Int, type: String, body: ByteArray, cache: Boolean = false) {
         val status = when (code) {
-            200 -> "OK"; 400 -> "Bad Request"; 404 -> "Not Found"; else -> "Error"
+            200 -> "OK"; 400 -> "Bad Request"; 404 -> "Not Found"; 502 -> "Bad Gateway"; else -> "Error"
         }
         val head = "HTTP/1.1 $code $status\r\n" +
             "Content-Type: $type\r\n" +
@@ -269,6 +270,36 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
 
             r.path == "/api/calendar" -> json(out, CalendarFeed.events(ctx))
 
+            // Sound on the TV: Quran radio, white noise, lullaby (played by the dashboard)
+            r.path == "/api/player" && r.method == "POST" -> {
+                val p = JSONObject(r.text())
+                val mins = p.optInt("minutes", 0)
+                p.put("since", System.currentTimeMillis())
+                p.put("until", if (mins > 0) System.currentTimeMillis() + mins * 60000L else 0L)
+                player = p
+                ok(out)
+            }
+
+            r.path == "/api/player" && r.method == "DELETE" -> {
+                player = null
+                ok(out)
+            }
+
+            // Fetches news, football and radio lists for the dashboard (browsers block these directly)
+            r.path == "/api/proxy" -> {
+                val u = r.query["u"].orEmpty()
+                if (!Proxy.allowed(ctx, u)) {
+                    send(out, 400, "text/plain", "Not allowed".toByteArray())
+                } else {
+                    try {
+                        val res = Proxy.get(u)
+                        send(out, 200, res.first, res.second)
+                    } catch (e: Exception) {
+                        send(out, 502, "text/plain", e.toString().toByteArray())
+                    }
+                }
+            }
+
             else -> notFound(out)
         }
     }
@@ -308,6 +339,7 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
             )
             .put("photos", photos)
             .put("message", msg ?: JSONObject.NULL)
+            .put("player", currentPlayer() ?: JSONObject.NULL)
             .put("phoneUrl", "http://${localIp() ?: "TV-IP"}:$port/phone")
             .put(
                 "audio", JSONObject()
@@ -315,6 +347,16 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
                     .put("fajr", AdhanService.audioFile(ctx, "fajr").exists())
             )
             .put("version", BuildConfig.VERSION_NAME)
+    }
+
+    private fun currentPlayer(): JSONObject? {
+        val p = player ?: return null
+        val until = p.optLong("until", 0L)
+        if (until > 0 && until < System.currentTimeMillis()) {
+            player = null
+            return null
+        }
+        return p
     }
 
     private fun localIp(): String? = try {

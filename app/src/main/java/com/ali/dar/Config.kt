@@ -30,7 +30,18 @@ object Config {
       "nightEnd": "04:00",
       "hijriOffset": 0,
       "currencies": "MAD,USD",
-      "showVerse": true
+      "showVerse": true,
+      "shopping": [],
+      "todo": [],
+      "reminders": [],
+      "countdowns": [],
+      "showNews": true,
+      "newsUrl": "",
+      "wordOfDay": true,
+      "occasions": true,
+      "panelSeconds": 20,
+      "teamId": "",
+      "teamName": ""
     }
     """
 
