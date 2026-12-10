@@ -106,6 +106,20 @@ body{
 #np .eq i:nth-child(2){animation-delay:.25s}
 #np .eq i:nth-child(3){animation-delay:.5s}
 @keyframes eq{0%,100%{height:.3rem}50%{height:1rem}}
+#rk{position:absolute;top:1.2rem;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:.6rem;
+  background:linear-gradient(90deg,rgba(217,178,111,.95),rgba(240,205,140,.95));color:#2a1a05;border-radius:99rem;padding:.4rem 1.2rem .4rem .6rem;
+  font-size:1.15rem;font-weight:600;box-shadow:0 .6rem 2rem rgba(0,0,0,.35)}
+#rk img{width:2rem;height:2rem}
+.imsak{width:100%;border-collapse:collapse;font-size:1.15rem}
+.imsak th{color:var(--faint);font-weight:500;font-size:.95rem;text-align:start;padding:.2rem 0}
+.imsak td{padding:.3rem 0;border-top:1px solid var(--line)}
+.imsak tr.today td{color:var(--gold)}
+.bar{display:block;height:.7rem;border-radius:99rem;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8893f,var(--gold));border-radius:99rem}
+.logrow{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:1.3rem}
+.logrow b{font-weight:500;color:var(--gold);font-size:1.25rem;white-space:nowrap}
+.logrow small{color:var(--muted);font-size:1rem;margin-inline-start:.5rem}
+.chip.big{font-size:1.3rem;padding:.55rem 1.1rem}
 #pdate{position:absolute;top:1.2rem;inset-inline-start:1.2rem;z-index:4;background:rgba(0,0,0,.45);border-radius:99rem;
   padding:.35rem .95rem;font-size:1.05rem;color:rgba(255,255,255,.88)}
 #pdate.otd{background:rgba(217,178,111,.9);color:#1a1205;font-weight:600}
@@ -176,7 +190,7 @@ body{
 .p.next .s{color:var(--gold);font-weight:500;font-size:1.25rem}
 .p.iqama{background:linear-gradient(160deg,rgba(138,21,56,.55),rgba(138,21,56,.2));border-color:rgba(229,90,130,.6);opacity:1}
 .p.iqama .s{color:#ffd3df;font-weight:500;font-size:1.25rem}
-.p .tag{position:absolute;top:-.75rem;inset-inline-end:1rem;font-size:.9rem;padding:.15rem .6rem;border-radius:.5rem;background:var(--gold);color:#1a1205;font-weight:700}
+.p .tag{position:absolute;top:.75rem;left:50%;transform:translateX(-50%);font-size:.9rem;padding:.15rem .6rem;border-radius:.5rem;background:var(--gold);color:#1a1205;font-weight:700}
 
 /* ---------- overlays ---------- */
 #banner{position:fixed;top:2rem;left:50%;transform:translate(-50%,-12rem);max-width:80vw;z-index:20;
@@ -254,6 +268,7 @@ body.camfull #pdate,body.camfull #verse,body.camfull #np{display:none}
       <div class="url" id="empty-url"></div>
     </div>
     <div id="pdate" hidden></div>
+    <div id="rk" hidden><img src="/web/icons/moon-waxing-crescent.svg" alt=""><span id="rk-t"></span></div>
     <div id="np" hidden><span class="eq"><i></i><i></i><i></i></span><span id="np-t"></span></div>
     <div id="verse" hidden><div class="ar"></div><div class="en"></div><div class="ref"></div></div>
     <div id="cam" hidden><img alt=""><div class="err" hidden></div><div class="lbl"><i></i><span data-t="camera">Camera</span></div></div>
@@ -308,6 +323,9 @@ const T = {
       shopping:'Shopping list',todo:'To do',countdowns:'Countdowns',word:'Word of the day',news:'Headlines',football:'Football',
       todayExcl:'Today!',whiteDays:'White days · sunnah fast',monFast:'Tomorrow · Monday fast',thuFast:'Tomorrow · Thursday fast',
       lastMatch:'Last match',nextMatch:'Next match',onThisDay:'On this day',eid:'Eid Mubarak',in2:'in',
+      log:'log',feed:'Fed',diaper:'Diaper',sleep:'Asleep',wake:'Woke up',meds:'Medicine',ago:'ago',justNow:'just now',sleeping:'sleeping',fed:'fed',
+      ramadan:'Ramadan',day:'Day',iftarIn:'Iftar in',imsakIn:'Imsak in',taraweeh:'Taraweeh tonight',khatm:'Quran khatm',ramadanKareem:'Ramadan Kareem',
+      imsakCol:'Imsak',iftarCol:'Iftar',dateCol:'Date',
       radio:'Quran radio',white:'White noise',pink:'Soft noise',brown:'Deep noise',ocean:'Ocean waves',lullaby:'Lullaby',left:'left'},
   ar:{upcoming:'القادم',today:'اليوم',tomorrow:'غدًا',in:'بعد',iqamaIn:'الإقامة بعد',addPhotos:'أضف صور العائلة',
       openPhone:'افتح هذا العنوان على هاتفك (نفس شبكة الواي فاي)',camera:'الكاميرا',stopHint:'اضغط OK في جهاز التحكم للإيقاف',
@@ -318,6 +336,9 @@ const T = {
       shopping:'قائمة التسوق',todo:'المهام',countdowns:'العد التنازلي',word:'كلمة اليوم',news:'الأخبار',football:'كرة القدم',
       todayExcl:'اليوم!',whiteDays:'الأيام البيض · صيام سنة',monFast:'غدًا صيام الاثنين',thuFast:'غدًا صيام الخميس',
       lastMatch:'آخر مباراة',nextMatch:'المباراة القادمة',onThisDay:'في مثل هذا اليوم',eid:'عيد مبارك',in2:'بعد',
+      log:'سجل',feed:'رضعة',diaper:'حفاض',sleep:'نوم',wake:'استيقاظ',meds:'دواء',ago:'',justNow:'الآن',sleeping:'نائم',fed:'آخر رضعة',
+      ramadan:'رمضان',day:'اليوم',iftarIn:'الإفطار بعد',imsakIn:'الإمساك بعد',taraweeh:'صلاة التراويح الليلة',khatm:'ختمة القرآن',ramadanKareem:'رمضان كريم',
+      imsakCol:'الإمساك',iftarCol:'الإفطار',dateCol:'التاريخ',
       radio:'إذاعة القرآن',white:'ضجيج أبيض',pink:'ضجيج هادئ',brown:'ضجيج عميق',ocean:'أمواج البحر',lullaby:'تهويدة',left:'متبقية'}
 };
 const PN = {
@@ -385,6 +406,7 @@ let clockOffset = 0, nightWakeUntil = 0, camFull = false;
 let photoSrc = '[]', photoList = [], photoIdx = -1, slideOn = 0, photoTimer = null;
 let weatherKey = '', calKey = '', verseIdx = Math.floor(Math.random()*VERSES.length);
 let calData = {configured:false, events:[]}, newsItems = [], football = null, panelIdx = 0, panelTimer = null, extKey = '';
+let imsakiya = [], imsakKey = '';
 let firedKey = '', localMsg = null, playerKey = '', audioCtx = null, master = null, lullabyTimer = null, sources = [];
 const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const daysTxt = n => lang === 'ar' ? (n===1?'يوم':n===2?'يومان':n<=10?`${n} أيام`:`${n} يومًا`) : (n===1?'1 day':`${n} days`);
@@ -478,7 +500,7 @@ function dayTimes(n){
 
 function renderPrayers(n, d, hj){
   const {times, tomorrow} = dayTimes(n);
-  const ramadan = hj.m === 9, friday = d.getDay() === 5 && !tomorrow;
+  const ramadan = isRamadan(hj), friday = d.getDay() === 5 && !tomorrow;
   let next = ORDER.find(p => times[p] > n) || 'fajr';
   const nextAt = times[next] > n ? times[next] : S.prayers.tomorrow.fajr;
   let iqama = null;
@@ -519,7 +541,11 @@ function renderPrayers(n, d, hj){
   // chips: next prayer, second clock, friday / adhkar
   const nt = nextAt;
   const chips = [];
-  chips.push(`<span class="chip gold">${t('next')} · <b>${PN[lang][next==='dhuhr'&&friday?'jumuah':next]}</b> ${fmtCount(nt - n)}</span>`);
+  if (ramadan){
+    const td0 = S.prayers.today, tm0 = S.prayers.tomorrow;
+    if (n >= td0.fajr && n < td0.maghrib) chips.push(`<span class="chip gold big">${t('iftarIn')} <b class="num">${fmtCount(td0.maghrib - n)}</b></span>`);
+    else { const im = (n < td0.fajr ? td0.fajr : tm0.fajr) - 10*60000; chips.push(`<span class="chip gold big">${t('imsakIn')} <b class="num">${fmtCount(im - n)}</b></span>`); }
+  } else chips.push(`<span class="chip gold">${t('next')} · <b>${PN[lang][next==='dhuhr'&&friday?'jumuah':next]}</b> ${fmtCount(nt - n)}</span>`);
   if (cfg.secondTz){
     try {
       const s = new Date(n).toLocaleTimeString(cfg.clock24?'en-GB':'en-US',{timeZone:cfg.secondTz,hour:'numeric',minute:'2-digit',hour12:!cfg.clock24});
@@ -528,6 +554,10 @@ function renderPrayers(n, d, hj){
   }
   const ctx = contextChip(n, d, friday, ramadan);
   if (ctx) chips.push(ctx);
+  const lc = logChip(n); if (lc) chips.push(lc);
+  const rk = $('#rk');
+  rk.hidden = !ramadan;
+  if (ramadan){ const tx = `${t('ramadanKareem')} · ${t('day')} ${hparts(n).d}`; if ($('#rk-t').textContent !== tx) $('#rk-t').textContent = tx; }
   const ch = chips.join('');
   if ($('#chips').dataset.h !== ch){ $('#chips').innerHTML = ch; $('#chips').dataset.h = ch; }
 }
@@ -664,7 +694,9 @@ function inNight(d){
   return a < b ? (x >= a && x < b) : (x >= a || x < b);
 }
 function renderNight(n, d){
-  const on = inNight(d) && n > nightWakeUntil && !(S.adhan && S.adhan.playing);
+  const m = S.motion || {};
+  const away = !!(cfg.motionWake && m.ok && m.last > 0 && n - m.last > (+cfg.motionIdleMinutes || 15)*60000);
+  const on = (inNight(d) || away) && n > nightWakeUntil && !(S.adhan && S.adhan.playing);
   document.body.classList.toggle('night', on);
   $('#night').hidden = !on;
   if (!on) return;
@@ -875,6 +907,7 @@ function contextChip(n, d, friday, ramadan){
   const occ = cfg.occasions === false ? [] : occasions(n);
   const today = occ.find(x => x.days === 0);
   if (today) return `<span class="chip gold">${today.o[lang]}${today.o.eid ? ' · ' + t('eid') : ''}</span>`;
+  if (ramadan && n >= td.isha && n < td.isha + 2*3600000) return `<span class="chip gold">${t('taraweeh')}</span>`;
   if (friday && n < td.dhuhr) return `<span class="chip">${t('kahf')}</span>`;
   if (n >= td.fajr && n < td.sunrise + 60*60000) return `<span class="chip">${t('morning')}</span>`;
   if (n >= td.asr && n < td.maghrib) return `<span class="chip">${t('evening')}</span>`;
@@ -911,8 +944,53 @@ function wordHtml(){
 }
 function newsHtml(){ return `<ul class="list news">` + newsItems.slice(0, 5).map(x => `<li><span class="ag-title">${esc(x)}</span></li>`).join('') + `</ul>`; }
 
+function isRamadan(hj){ return (hj && hj.m === 9) || !!cfg.ramadanPreview; }
+function fmtAgo(ms){
+  const m = Math.max(0, Math.round((now() - ms)/60000));
+  if (m < 1) return t('justNow');
+  const h = Math.floor(m/60), r = m % 60;
+  const s = h ? `${h}h ${String(r).padStart(2,'0')}m` : `${m}m`;
+  return lang === 'ar' ? `منذ ${s.replace('h','س').replace('m','د')}` : `${s} ${t('ago')}`;
+}
+function logLast(){
+  const last = {};
+  for (const e of (cfg.log||[])) if (!last[e.type]) last[e.type] = e.at;
+  return last;
+}
+function logChip(n){
+  const last = logLast(), name = cfg.logName || 'Baby';
+  if (last.sleep && (!last.wake || last.sleep > last.wake) && n - last.sleep < 12*3600000)
+    return `<span class="chip">${esc(name)} · ${t('sleeping')} <b class="num">${fmtAgo(last.sleep).replace(' '+t('ago'),'')}</b></span>`;
+  if (last.feed && n - last.feed < 24*3600000) return `<span class="chip">${esc(name)} · ${t('fed')} <b class="num">${fmtAgo(last.feed)}</b></span>`;
+  return '';
+}
+function logHtml(){
+  const last = logLast();
+  const sleepKey = last.sleep && (!last.wake || last.sleep > last.wake) ? 'sleep' : (last.wake ? 'wake' : null);
+  const types = ['feed', sleepKey, 'diaper', 'meds'].filter(x => x && last[x]);
+  if (!types.length) return '';
+  return `<div class="list">` + types.map(x => `<div class="logrow"><span>${t(x)}<small class="num">${fmtTime(last[x])}</small></span><b class="num">${fmtAgo(last[x])}</b></div>`).join('') + `</div>`;
+}
+async function loadImsakiya(){
+  try { imsakiya = (await (await fetch('/api/times?days=6', {cache:'no-store'})).json()).days || []; renderPanel(false); } catch(e){}
+}
+function ramadanHtml(){
+  const k = Math.max(0, Math.min(30, +cfg.khatm || 0));
+  const day = (d, i) => `<div class="logrow"><span>${i === 0 ? t('today') : i === 1 ? t('tomorrow') : new Date(d.date+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric'})}</span>
+    <b class="num">${t('imsakCol')} ${fmtTime(d.times.fajr - 10*60000)} · ${t('iftarCol')} ${fmtTime(d.times.maghrib)}</b></div>`;
+  const days = imsakiya.slice(0, 5).map(day);
+  const kh = `<div class="logrow" style="align-items:center"><span>${t('khatm')}</span><span class="bar" style="flex:1;margin:0 1rem"><i style="width:${k/30*100}%"></i></span><b class="num">${k} / 30</b></div>`;
+  return `<div class="list">${days.slice(0,2).join('')}${kh}${days.slice(2).join('')}</div>`;
+}
 function pages(){
-  const P = [{title:t('upcoming'), html:calHtml()}];
+  const P = [];
+  const hjNow = hijri(now());
+  if (isRamadan(hjNow)){
+    const key = new Date(now()).toDateString(); if (imsakKey !== key){ imsakKey = key; loadImsakiya(); }
+    P.push({title:`${t('ramadan')} · ${t('day')} ${hparts(now()).d}`, html:ramadanHtml()});
+  }
+  P.push({title:t('upcoming'), html:calHtml()});
+  const lg = logHtml(); if (lg) P.push({title:`${cfg.logName || 'Baby'} · ${t('log')}`, html:lg});
   if ((cfg.shopping||[]).length) P.push({title:t('shopping'), html:bulHtml(cfg.shopping)});
   if ((cfg.todo||[]).length) P.push({title:t('todo'), html:bulHtml(cfg.todo)});
   const cd = countdownHtml(); if (cd) P.push({title:t('countdowns'), html:cd});
@@ -937,7 +1015,7 @@ function renderPanel(advance){
 }
 // hide list rows that don't fully fit in the card
 function fitPanel(){
-  const items = Array.from(document.querySelectorAll('#pn-body li, #pn-body .cd, #pn-body .match'));
+  const items = Array.from(document.querySelectorAll('#pn-body li, #pn-body .cd, #pn-body .match, #pn-body tr, #pn-body .logrow'));
   items.forEach(li => li.style.display = '');
   const bottom = $('#pn-body').getBoundingClientRect().bottom + 1;
   for (let i = items.length - 1; i > 0 && items[i].getBoundingClientRect().bottom > bottom; i--) items[i].style.display = 'none';
@@ -997,6 +1075,7 @@ function checkReminders(n, d){
     if (r && r.time === hm && (!r.days || !r.days.length || r.days.includes(d.getDay()))){
       localMsg = {text: '⏰ ' + r.text, until: n + 5*60000};
       ding();
+      if (cfg.speakReminders !== false && !DREAM) setTimeout(() => fetch('/api/say', {method:'POST', body: JSON.stringify({text: r.text})}).catch(()=>{}), 1500);
     }
   }
 }

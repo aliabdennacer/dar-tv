@@ -62,15 +62,42 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .seg button{padding:10px 6px;font-size:13.5px}
 .seg button.on{background:var(--gold);color:#1a1205;font-weight:600}
 .np{font-size:14px;color:var(--gold);margin-top:8px;min-height:20px}
+.logbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.logbtns button{padding:16px 6px;font-size:15px;font-weight:600}
+.since{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.since div{background:#0e1118;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--muted)}
+.since b{display:block;color:var(--text);font-size:15px}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:8px}
+.stepper button{width:48px;font-size:20px;padding:8px}
+.stepper b{font-size:22px;min-width:90px;text-align:center}
+.pbar{height:8px;border-radius:99px;background:#0e1118;overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--gold)}
+#jump{position:sticky;top:53px;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:rgba(11,14,20,.92);border-bottom:1px solid var(--line);scrollbar-width:none}
+#jump::-webkit-scrollbar{display:none}
+#jump a{flex:none;font-size:13px;color:var(--text);text-decoration:none;background:#141821;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+section{scroll-margin-top:110px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1d2230;border:1px solid var(--line);padding:10px 16px;border-radius:12px;transition:.3s;font-size:14px;z-index:10}
 #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
 <header><span class="dot" id="dot"></span><h1>Dar · TV settings</h1><small id="ver"></small></header>
+<nav id="jump"><a href="#s-family-log">Log</a><a href="#s-message-on-the-tv">Message</a><a href="#s-sound-on-the-tv">Sound</a><a href="#s-shopping-list">Shopping</a><a href="#s-to-do">To do</a><a href="#s-reminders">Reminders</a><a href="#s-countdowns">Countdowns</a><a href="#s-voice-announcements">Voice</a><a href="#s-telegram">Telegram</a><a href="#s-ramadan">Ramadan</a><a href="#s-photos-0">Photos</a><a href="#s-adhan">Adhan</a><a href="#s-prayer-times">Prayer times</a><a href="#s-location-method">Location</a><a href="#s-display">Display</a><a href="#s-football">Football</a><a href="#s-camera">Camera</a><a href="#s-calendar">Calendar</a><a href="#s-remote-control">Remote</a></nav>
 <main>
 
-<section>
+<section id="s-family-log">
+  <h2>📝 <span id="logTitle">Family log</span></h2>
+  <div class="logbtns">
+    <button onclick="logTap('feed')">🍼 Feed</button><button onclick="logTap('sleep')">😴 Sleep</button><button onclick="logTap('wake')">☀️ Wake</button>
+    <button onclick="logTap('diaper')">🧷 Diaper</button><button onclick="logTap('meds')">💊 Medicine</button><button onclick="load()">↻</button>
+  </div>
+  <div class="since" id="since"></div>
+  <ul class="items" id="logList"></ul>
+  <label>Name shown on the TV</label><input type="text" id="logName" onchange="patch({logName:this.value.trim()||'Baby'})">
+  <div class="hint">From Telegram: /feed /sleep /wake /diaper /meds</div>
+</section>
+
+<section id="s-message-on-the-tv">
   <h2>💬 Message on the TV</h2>
   <textarea id="msg" placeholder="Dinner is ready 🍽️"></textarea>
   <div class="grid2">
@@ -80,7 +107,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   </div>
 </section>
 
-<section>
+<section id="s-sound-on-the-tv">
   <h2>🎵 Sound on the TV</h2>
   <div class="seg" id="kinds">
     <button data-k="radio">📻 Quran radio</button><button data-k="white">White noise</button><button data-k="pink">Soft noise</button>
@@ -102,19 +129,19 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div class="hint">Sound pauses by itself during the adhan. ⏯ on the remote stops it.</div>
 </section>
 
-<section>
+<section id="s-shopping-list">
   <h2>🛒 Shopping list</h2>
   <div class="addrow"><input type="text" id="shopIn" placeholder="Add item…" onkeydown="if(event.key==='Enter')addItem('shopping','shopIn')"><button class="primary" onclick="addItem('shopping','shopIn')">Add</button></div>
   <ul class="items" id="shopList"></ul>
 </section>
 
-<section>
+<section id="s-to-do">
   <h2>✅ To do</h2>
   <div class="addrow"><input type="text" id="todoIn" placeholder="Add task…" onkeydown="if(event.key==='Enter')addItem('todo','todoIn')"><button class="primary" onclick="addItem('todo','todoIn')">Add</button></div>
   <ul class="items" id="todoList"></ul>
 </section>
 
-<section>
+<section id="s-reminders">
   <h2>⏰ Reminders</h2>
   <div class="grid2"><div><label>Time</label><input type="time" id="remTime"></div><div><label>Text</label><input type="text" id="remText" placeholder="Take out the trash"></div></div>
   <label>Days (none = every day)</label>
@@ -124,7 +151,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div class="hint">The TV shows the reminder for 5 minutes with a soft chime.</div>
 </section>
 
-<section>
+<section id="s-countdowns">
   <h2>⏳ Countdowns</h2>
   <div class="grid2"><div><label>Title</label><input type="text" id="cdTitle" placeholder="Trip to Madrid"></div><div><label>Date</label><input type="date" id="cdDate"></div></div>
   <div class="btns"><button class="primary" onclick="addCountdown()">Add countdown</button></div>
@@ -132,7 +159,38 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div class="hint">Ramadan, Eid, Arafah, Hijri new year and Ashura are added automatically.</div>
 </section>
 
-<section>
+<section id="s-voice-announcements">
+  <h2>🔊 Voice announcements</h2>
+  <div class="grid2">
+    <div><label>Before each adhan</label><select id="announceBefore"><option value="0">Off</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></div>
+    <div><label>Voice language</label><select id="voiceLang"><option value="auto">Same as TV</option><option value="en">English</option><option value="ar">العربية</option></select></div>
+  </div>
+  <label>Morning briefing at (empty = off)</label><input type="time" id="briefingTime">
+  <div class="switch"><span>Speak reminders out loud</span><input type="checkbox" id="speakReminders"></div>
+  <div class="addrow"><input type="text" id="sayText" placeholder="Type something for the TV to say…"><button onclick="sayIt()">🔊 Say</button></div>
+  <div class="hint">Uses the TV's built-in voice. For Arabic, the TV may need the Arabic voice: Settings → Device Preferences → Text-to-speech.</div>
+</section>
+
+<section id="s-telegram">
+  <h2>✈️ Telegram</h2>
+  <div class="status" id="tgStatus">Not set up</div>
+  <label>Bot token</label><input type="text" id="telegramToken" placeholder="123456:ABC…" autocomplete="off">
+  <div class="hint">1. In Telegram, open <b>@BotFather</b> → /newbot → copy the token here and Save.<br>2. Each family member opens your bot and sends “hi”.<br>3. Approve them below. Then they can send photos, messages, /shop milk, /feed and more from anywhere.</div>
+  <ul class="items" id="tgPending"></ul>
+  <ul class="items" id="tgChats"></ul>
+</section>
+
+<section id="s-ramadan">
+  <h2>🌙 Ramadan</h2>
+  <div class="switch"><span>Preview Ramadan mode now</span><input type="checkbox" id="ramadanPreview" onchange="patch({ramadanPreview:this.checked})"></div>
+  <div class="hint">Turns on by itself on 1 Ramadan: Iftar/Imsak countdown, Imsakiya, Taraweeh reminder.</div>
+  <label>Quran khatm progress</label>
+  <div class="stepper"><button onclick="khatm(-1)">−</button><b id="khatmV">0 / 30</b><button onclick="khatm(1)">+</button></div>
+  <div class="pbar"><i id="khatmBar" style="width:0"></i></div>
+  <div class="hint">From Telegram: /juz 12</div>
+</section>
+
+<section id="s-photos-0">
   <h2>🖼️ Photos <span class="pill" id="pcount">0</span></h2>
   <input type="file" id="pfile" accept="image/*" multiple hidden onchange="uploadPhotos(this.files)">
   <button class="primary" onclick="$('#pfile').click()">Add photos</button>
@@ -141,7 +199,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div class="photos" id="plist"></div>
 </section>
 
-<section>
+<section id="s-adhan">
   <h2>🕌 Adhan</h2>
   <div class="switch"><span>Main adhan <span class="pill" id="aNormal">default chime</span></span>
     <span><input type="file" id="afile" accept="audio/*" hidden onchange="uploadAudio(this.files[0],'normal')"><button onclick="$('#afile').click()">Upload</button></span></div>
@@ -153,14 +211,14 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div class="btns"><button onclick="api('/api/adhan/test?prayer=dhuhr','POST').then(()=>toast('Playing on the TV…'))">▶ Test adhan</button><button onclick="api('/api/adhan/stop','POST')">■ Stop</button></div>
 </section>
 
-<section>
+<section id="s-prayer-times">
   <h2>🕰️ Prayer times</h2>
   <div class="prow head"><span>Prayer</span><span>Adjust (min)</span><span>Iqama (min)</span><span>Adhan</span></div>
   <div id="prows"></div>
   <div class="hint">Times shown are today's. Use “Adjust” to match your local mosque exactly.</div>
 </section>
 
-<section>
+<section id="s-location-method">
   <h2>📍 Location & method</h2>
   <label>City</label>
   <select id="preset" onchange="applyPreset()"></select>
@@ -175,7 +233,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <label>Hijri date correction (days)</label><input type="number" id="hijriOffset" min="-2" max="2">
 </section>
 
-<section>
+<section id="s-display">
   <h2>📺 Display</h2>
   <div class="grid2">
     <div><label>Language</label><select id="lang"><option value="en">English</option><option value="ar">العربية</option></select></div>
@@ -203,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <label>Info card changes every (seconds)</label><input type="number" id="panelSeconds" min="8" max="120">
 </section>
 
-<section>
+<section id="s-football">
   <h2>⚽ Football</h2>
   <label>Team</label>
   <select id="teamPreset" onchange="pickTeam()"><option value="">None</option><option value="133738|Real Madrid">Real Madrid</option><option value="133739|Barcelona">Barcelona</option><option value="133604|Arsenal">Arsenal</option><option value="custom">Other team…</option></select>
@@ -211,20 +269,24 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div class="hint">Other teams: find the team on thesportsdb.com and copy the number from its page address. Data from TheSportsDB (free).</div>
 </section>
 
-<section>
+<section id="s-camera">
   <h2>📷 Camera</h2>
   <label>Camera address (MJPEG)</label><input type="url" id="cameraUrl" placeholder="http://192.168.1.50:8080/video">
   <label>Show</label><select id="cameraMode"><option value="off">Only when I press OK on the remote</option><option value="pip">Always, in the corner of the photos</option></select>
   <div class="hint">Spare Android phone: install <b>IP Webcam</b>, tap <i>Start server</i>, then type the address it shows followed by <code>/video</code>. Keep the phone on its charger.</div>
+  <div class="switch"><span>Wake the TV when someone walks in</span><input type="checkbox" id="motionWake"></div>
+  <label>Dim the screen after no movement for (minutes)</label><input type="number" id="motionIdleMinutes" min="2" max="240">
+  <div class="status" id="motionStatus"></div>
+  <div class="hint">In IP Webcam turn on <b>Motion detection</b> and <b>Data logging</b>, then restart its server.</div>
 </section>
 
-<section>
+<section id="s-calendar">
   <h2>📅 Calendar</h2>
   <label>Google Calendar secret iCal address</label><input type="url" id="icsUrl" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics">
   <div class="hint">On a computer: Google Calendar → ⚙ Settings → pick your calendar → <i>Integrate calendar</i> → copy <b>Secret address in iCal format</b>.</div>
 </section>
 
-<section>
+<section id="s-remote-control">
   <h2>🎮 Remote control</h2>
   <div class="hint" style="font-size:14px;line-height:1.8">
     <b>OK</b> — stop the adhan · show/hide the camera full screen<br>
@@ -275,7 +337,13 @@ async function load(){
   for (const id of ['newsUrl','panelSeconds','teamId','teamName']) $('#'+id).value = c[id] ?? '';
   const tp = Array.from($('#teamPreset').options).find(o => o.value.startsWith(c.teamId + '|'));
   $('#teamPreset').value = c.teamId ? (tp ? tp.value : 'custom') : '';
-  renderLists(); renderPlayer();
+  renderLists(); renderPlayer(); renderLog(); loadTelegram();
+  for (const id of ['announceBefore','voiceLang','briefingTime','telegramToken','motionIdleMinutes','logName']) $('#'+id).value = c[id] ?? '';
+  $('#speakReminders').checked = c.speakReminders !== false;
+  $('#motionWake').checked = !!c.motionWake;
+  $('#ramadanPreview').checked = !!c.ramadanPreview;
+  $('#motionStatus').textContent = c.motionWake ? (S.motion && S.motion.ok ? '● Camera motion connected' + (S.motion.last ? ' · last movement ' + new Date(S.motion.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : '') : '○ Not receiving motion yet') : '';
+  renderKhatm();
   $('#volv').textContent = c.adhanVolume;
   $('#preset').innerHTML = '<option value="">Custom</option>' + PRESETS.map((p,i)=>`<option value="${i}" ${p[0]===c.city?'selected':''}>${p[0]}</option>`).join('');
   $('#prows').innerHTML = PRAYERS.map(p => `<div class="prow"><span>${LABEL[p]}<br><span class="tm">${fmt(S.prayers.today[p])}</span></span>
@@ -310,6 +378,9 @@ async function save(){
     occasions: $('#occasions').checked, liveSky: $('#liveSky').checked, wordOfDay: $('#wordOfDay').checked, showNews: $('#showNews').checked,
     newsUrl: $('#newsUrl').value.trim(), panelSeconds: +$('#panelSeconds').value || 20,
     teamId: $('#teamId').value.trim(), teamName: $('#teamName').value.trim(),
+    announceBefore: +$('#announceBefore').value, voiceLang: $('#voiceLang').value, briefingTime: $('#briefingTime').value,
+    speakReminders: $('#speakReminders').checked, telegramToken: $('#telegramToken').value.trim(),
+    motionWake: $('#motionWake').checked, motionIdleMinutes: +$('#motionIdleMinutes').value || 15,
     adjust:{}, iqama:{}, adhanOn:{}
   };
   const i = $('#preset').value; c.city = i==='' ? 'Custom' : PRESETS[+i][0];
@@ -402,6 +473,38 @@ function pickTeam(){
   const [id, name] = v ? v.split('|') : ['',''];
   $('#teamId').value = id; $('#teamName').value = name || '';
 }
+
+/* ---------- family log ---------- */
+const LOGN = {feed:'Feed', sleep:'Sleep', wake:'Wake', diaper:'Diaper', meds:'Medicine'};
+function ago(ms){ const m = Math.max(0, Math.round((Date.now()-ms)/60000)); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : Math.floor(m/60) + 'h ' + (m%60) + 'm ago'; }
+function renderLog(){
+  const log = S.config.log || [], last = {};
+  log.forEach(e => { if (!last[e.type]) last[e.type] = e.at; });
+  $('#logTitle').textContent = (S.config.logName || 'Baby') + ' log';
+  $('#since').innerHTML = Object.keys(LOGN).filter(k => last[k]).map(k => `<div>${LOGN[k]}<b>${ago(last[k])}</b></div>`).join('');
+  $('#logList').innerHTML = log.slice(0, 8).map(e => `<li><span>${LOGN[e.type]||e.type} <small>${new Date(e.at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}</small></span><button onclick="logDel('${e.id}')">✕</button></li>`).join('');
+}
+async function logTap(type){ try { await api('/api/log','POST',{type}); toast((LOGN[type]||type) + ' logged'); load(); } catch(e){ toast('Could not reach the TV'); } }
+async function logDel(id){ await api('/api/log?id='+encodeURIComponent(id),'DELETE'); load(); }
+
+/* ---------- voice ---------- */
+async function sayIt(){ const text = $('#sayText').value.trim(); if (!text) return; await api('/api/say','POST',{text}); toast('Speaking on the TV'); }
+
+/* ---------- telegram ---------- */
+async function loadTelegram(){
+  const chats = S.config.telegramChats || [];
+  $('#tgChats').innerHTML = chats.map((c,i) => `<li><span>✅ ${esc(c.name||c.id)}</span><button onclick="removeAt('telegramChats',${i})">✕</button></li>`).join('');
+  try {
+    const r = await api('/api/telegram');
+    $('#tgStatus').textContent = r.status === 'ok' ? '● Bot connected' : r.status === 'off' ? 'Not set up' : '⚠ ' + r.status;
+    $('#tgPending').innerHTML = r.pending.map(p => `<li><span>⏳ ${esc(p.name)} wants to join</span><button class="primary" onclick='approve(${JSON.stringify(p)})'>Approve</button></li>`).join('');
+  } catch(e){}
+}
+async function approve(p){ await api('/api/telegram/approve','POST',p); toast('Approved ' + p.name); load(); }
+
+/* ---------- ramadan ---------- */
+function renderKhatm(){ const k = +S.config.khatm || 0; $('#khatmV').textContent = k + ' / 30'; $('#khatmBar').style.width = (k/30*100) + '%'; }
+function khatm(d){ const k = Math.max(0, Math.min(30, (+S.config.khatm || 0) + d)); patch({khatm:k}).then(renderKhatm); }
 
 /* ---------- sound ---------- */
 let kind = 'radio', radios = [];
