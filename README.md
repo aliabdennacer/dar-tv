@@ -1,0 +1,61 @@
+# Dar · Home screen for Android TV
+
+Turns a TV with an Android TV stick (built for the Xiaomi TV Stick) into a home screen:
+
+- **Prayer times with adhan**, using Qatar Awqaf calculation (checked against the official timetable). Also covers Umm al-Qura, Morocco (Habous), MWL and others
+- Countdown to the next prayer and **iqama countdown**, plus Jumu'ah, Ramadan (Imsak and Iftar) and morning and evening adhkar reminders
+- Big clock with Gregorian and **Hijri** dates and a second clock (for example Casablanca)
+- **Family photo slideshow**: upload photos from your phone
+- **Weather** for Qatar, with feels-like, humidity, air quality and dust
+- **Google Calendar** agenda
+- **Camera**: use a spare phone as an IP camera and show it in a corner or full screen
+- **Messages** from your phone to the TV ("Dinner is ready 🍽️")
+- Night mode (dim clock only), burn-in protection, and the dashboard can run as the **TV screensaver**
+- English and Arabic (full RTL)
+
+## Get the app
+
+Every push to `main` builds the APK automatically (GitHub Actions). Download **Dar-TV.apk** from the latest release on the **Releases** page.
+
+## Install on the Xiaomi TV Stick
+
+1. On the phone and the TV, install **Send Files to TV** (free on Google Play).
+2. On the TV: **Settings → Device Preferences → Security & restrictions → Unknown sources** → allow *Send Files to TV*.
+3. Send `Dar-TV.apk` from your phone to the TV, then open it on the TV and tap **Install**.
+4. Open **Dar Home** from the apps row.
+
+Updates install the same way. Your settings and photos are kept.
+
+## Set it up
+
+On your phone (on the same Wi-Fi), open the address shown at the bottom of the TV screen, for example `http://192.168.1.23:8765/phone`. From there you can:
+
+- add photos, upload your adhan MP3 (and a separate Fajr adhan if you want one), and set the adhan volume
+- adjust each prayer by a few minutes to match your mosque, and set iqama times
+- pick the language, night hours, camera address and Google Calendar link
+
+### Make it the screensaver (recommended)
+TV **Settings → Device Preferences → Screen saver → Dar Home**. Whenever the TV is idle, the dashboard appears.
+
+### Reliable adhan
+- Power the stick from a **wall USB adapter**, not from the TV's USB port. When the TV is off, its USB port loses power and the stick turns off with it.
+- Turn on **HDMI-CEC** on the TV (it may be called Anynet+, Bravia Sync, SimpLink or similar). At adhan time the app wakes the stick, and with CEC the TV usually turns on too. Test it once with *Test adhan* on the phone page.
+
+### Camera from a spare phone
+Install **IP Webcam** on an old Android phone and tap *Start server*. On the phone page, enter `http://PHONE-IP:8080/video`.
+
+## Remote control
+
+| Button | Action |
+|---|---|
+| OK | Stop the adhan · show or hide the camera full screen |
+| ◀ ▶ | Previous or next photo |
+| ▼ / ▲ | Photos full screen / back to the dashboard |
+
+## Project layout
+
+- `app/src/main/assets/web/index.html`: the TV dashboard (HTML, CSS and JS)
+- `app/src/main/assets/web/phone.html`: the phone settings page
+- `app/src/main/java/com/ali/dar/`: the Android side: local web server, prayer calculation, adhan alarms, screensaver
+
+The app uses no third-party libraries. Weather comes from Open-Meteo and exchange rates from open.er-api.com, and neither needs an API key.

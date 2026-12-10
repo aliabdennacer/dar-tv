@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dar</title>
+<style>
+:root{
+  --bg:#0b0e14; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.08);
+  --text:#f4efe6; --muted:rgba(244,239,230,.56); --faint:rgba(244,239,230,.32);
+  --gold:#d9b26f; --gold-soft:rgba(217,178,111,.14); --maroon:#8a1538; --r:1.25rem;
+}
+html{font-size:calc(100vw / 120)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  height:100vh;overflow:hidden;cursor:none;color:var(--text);
+  background:radial-gradient(110% 90% at 0% 0%,#1b1420 0%,#0b0e14 55%) #0b0e14;
+  font-family:Roboto,"Noto Sans Arabic","Noto Naskh Arabic","Droid Arabic Naskh",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+[hidden]{display:none!important}
+
+/* ---------- layout ---------- */
+#stage{position:absolute;inset:2.2rem 2.4rem;display:grid;grid-template-columns:34rem 1fr;
+  grid-template-rows:1fr 11.5rem;gap:1.6rem;transition:transform 3s ease,opacity .8s}
+#left{display:flex;flex-direction:column;gap:1.1rem;min-height:0}
+#right{position:relative;border-radius:var(--r);overflow:hidden;background:#05070a;min-height:0}
+#prayers{grid-column:1 / 3;display:grid;grid-template-columns:repeat(6,1fr);gap:1rem}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.3rem 1.5rem}
+
+/* ---------- clock ---------- */
+.clock{display:flex;align-items:baseline;gap:.6rem;line-height:.9;margin-top:.2rem}
+#hhmm{font-size:8.6rem;font-weight:300;letter-spacing:-.2rem}
+.clock-side{display:flex;flex-direction:column;gap:.5rem}
+#sec{font-size:2.2rem;color:var(--muted);font-weight:300}
+#ampm{font-size:1.6rem;color:var(--muted);font-weight:500;text-transform:uppercase}
+#greg{font-size:1.75rem;font-weight:500}
+#hijri{font-size:1.5rem;color:var(--gold);margin-top:.15rem}
+.row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.chip{font-size:1.15rem;padding:.45rem .95rem;border-radius:99rem;background:var(--card);
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip b{color:var(--text);font-weight:500}
+.chip.gold{background:var(--gold-soft);border-color:rgba(217,178,111,.35);color:var(--gold)}
+.chip.gold b{color:var(--gold)}
+
+/* ---------- weather ---------- */
+#weather{display:flex;flex-direction:column;gap:1rem}
+.w-main{display:flex;align-items:center;gap:1.2rem}
+.w-icon{width:4.6rem;height:4.6rem;color:var(--gold);flex:none}
+.w-icon svg{width:100%;height:100%}
+#w-temp{font-size:4rem;font-weight:300;line-height:1}
+.w-desc{font-size:1.25rem;color:var(--muted);margin-top:.3rem}
+.w-meta{margin-inline-start:auto;display:grid;gap:.35rem;font-size:1.1rem;color:var(--muted);text-align:end}
+.w-meta b{color:var(--text);font-weight:500}
+.aqi{display:inline-block;padding:.1rem .6rem;border-radius:.5rem;font-weight:600;color:#111}
+.w-days{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;border-top:1px solid var(--line);padding-top:.9rem}
+.w-day{display:flex;align-items:center;gap:.6rem;font-size:1.1rem;color:var(--muted)}
+.w-day svg{width:1.7rem;height:1.7rem;color:var(--text);flex:none}
+.w-day b{color:var(--text);font-weight:500}
+
+/* ---------- agenda ---------- */
+#agenda{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.8rem}
+.h{font-size:1.05rem;letter-spacing:.14rem;text-transform:uppercase;color:var(--faint);font-weight:600}
+[dir=rtl] .h{letter-spacing:0}
+#ag-list{list-style:none;display:flex;flex-direction:column;gap:.75rem}
+#ag-list li{display:flex;flex-direction:column;gap:.1rem}
+.ag-when{font-size:1.05rem;color:var(--gold);white-space:nowrap}
+.ag-title{font-size:1.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:start}
+[dir=rtl] .ag-title{text-align:right}
+.ag-empty{font-size:1.15rem;color:var(--faint);line-height:1.5}
+
+#foot{display:flex;justify-content:space-between;gap:1rem;font-size:1rem;color:var(--faint)}
+#foot span{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- photos ---------- */
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
+.slide.on{opacity:1}
+.slide .bg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(40px) brightness(.5);transform:scale(1.1)}
+.slide .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.slide.on .fg{animation:kb var(--kb,14s) ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.045)}}
+#photo-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1rem;text-align:center;padding:3rem;background:
+  radial-gradient(60% 60% at 70% 30%,rgba(138,21,56,.35),transparent 70%),
+  radial-gradient(50% 60% at 20% 80%,rgba(217,178,111,.18),transparent 70%),#0d1017}
+#photo-empty .big{font-size:2.6rem;font-weight:300}
+#photo-empty .url{font-size:1.6rem;color:var(--gold);padding:.7rem 1.4rem;border:1px solid rgba(217,178,111,.4);border-radius:99rem}
+#photo-empty .small{font-size:1.15rem;color:var(--muted)}
+
+#verse{position:absolute;inset-inline:0;bottom:0;padding:5rem 2.4rem 1.8rem;
+  background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.35) 60%,transparent);transition:opacity 1.2s}
+#verse .ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:2.3rem;line-height:1.6;direction:rtl;text-align:right}
+#verse .en{font-size:1.2rem;color:rgba(255,255,255,.75);margin-top:.3rem;unicode-bidi:plaintext}
+[dir=rtl] #verse .en,[dir=rtl] #verse .ref{text-align:right}
+#verse .ref{unicode-bidi:plaintext}
+#banner,.chip{unicode-bidi:plaintext}
+#verse .ref{font-size:1rem;color:var(--gold);margin-top:.35rem;letter-spacing:.05rem}
+#verse.fade{opacity:0}
+
+#cam{position:absolute;bottom:1.4rem;inset-inline-end:1.4rem;width:24rem;aspect-ratio:16/9;border-radius:1rem;
+  overflow:hidden;border:2px solid rgba(255,255,255,.25);background:#000;box-shadow:0 1rem 3rem rgba(0,0,0,.5);
+  transition:all .5s ease;z-index:3}
+#cam img{width:100%;height:100%;object-fit:cover;display:block}
+#cam .lbl{position:absolute;top:.6rem;inset-inline-start:.7rem;font-size:.95rem;padding:.2rem .6rem;border-radius:.4rem;
+  background:rgba(0,0,0,.55);display:flex;align-items:center;gap:.4rem}
+#cam .lbl i{width:.55rem;height:.55rem;border-radius:50%;background:#e5484d;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+#cam.full{inset:0;width:auto;bottom:0;border-radius:0;border:0;aspect-ratio:auto}
+#cam.full img{object-fit:contain}
+#cam .err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--muted);text-align:center;padding:1rem}
+
+/* ---------- prayers ---------- */
+.p{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.3rem;
+  display:flex;flex-direction:column;justify-content:space-between;transition:all .6s}
+.p .names{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.p .n1{font-size:1.45rem;font-weight:500}
+.p .n2{font-size:1.1rem;color:var(--muted)}
+.p .t{font-size:2.9rem;font-weight:300;line-height:1}
+.p .t small{font-size:1.2rem;color:var(--muted);margin-inline-start:.35rem;font-weight:400}
+.p .s{font-size:1.1rem;color:var(--muted);min-height:1.4rem;white-space:nowrap}
+.p.past{opacity:.45}
+.p.sunrise .t{font-size:2.4rem}
+.p.next{background:linear-gradient(160deg,rgba(217,178,111,.24),rgba(217,178,111,.07));border-color:rgba(217,178,111,.6)}
+.p.next .s{color:var(--gold);font-weight:500;font-size:1.25rem}
+.p.iqama{background:linear-gradient(160deg,rgba(138,21,56,.55),rgba(138,21,56,.2));border-color:rgba(229,90,130,.6);opacity:1}
+.p.iqama .s{color:#ffd3df;font-weight:500;font-size:1.25rem}
+.p .tag{position:absolute;top:-.75rem;inset-inline-end:1rem;font-size:.9rem;padding:.15rem .6rem;border-radius:.5rem;background:var(--gold);color:#1a1205;font-weight:700}
+
+/* ---------- overlays ---------- */
+#banner{position:fixed;top:2rem;left:50%;transform:translate(-50%,-12rem);max-width:80vw;z-index:20;
+  background:rgba(20,16,12,.92);border:1px solid rgba(217,178,111,.6);border-radius:1.4rem;padding:1.3rem 2.4rem;
+  font-size:2.3rem;box-shadow:0 1.5rem 4rem rgba(0,0,0,.6);transition:transform .7s cubic-bezier(.2,.9,.3,1.2);text-align:center}
+#banner.on{transform:translate(-50%,0)}
+
+#adhan{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  background:radial-gradient(60% 60% at 50% 45%,#6e1230,#120509 75%) #120509;text-align:center}
+#adhan .ring{position:absolute;width:38rem;height:38rem;border-radius:50%;border:2px solid rgba(217,178,111,.35);animation:pulse 3s ease-out infinite}
+#adhan .ring.r2{animation-delay:1.5s}
+@keyframes pulse{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+#adhan .k{font-size:1.5rem;letter-spacing:.3rem;color:var(--gold);text-transform:uppercase}
+#adhan .ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:8rem;line-height:1.3}
+#adhan .en{font-size:3rem;font-weight:300}
+#adhan .hint{position:absolute;bottom:3rem;font-size:1.3rem;color:var(--muted)}
+
+#night{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.2rem;transition:opacity 1.2s}
+#night .nclock{font-size:15rem;font-weight:200;color:rgba(255,255,255,.42);line-height:1}
+#night .nline{font-size:1.9rem;color:rgba(217,178,111,.5)}
+#night .ninner{transition:transform 3s ease;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+body.night #stage{opacity:0}
+
+body.focus #right{position:fixed;inset:0;border-radius:0;z-index:5}
+body.focus #focus-clock{display:block}
+#focus-clock{display:none;position:fixed;top:2rem;inset-inline-start:2.4rem;z-index:6;font-size:3.4rem;font-weight:300;
+  text-shadow:0 .2rem 1.2rem rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <section id="left">
+    <div>
+      <div class="clock num"><span id="hhmm">--:--</span><div class="clock-side"><span id="sec">00</span><span id="ampm"></span></div></div>
+      <div id="greg"></div>
+      <div id="hijri"></div>
+    </div>
+    <div class="row" id="chips"></div>
+
+    <div class="card" id="weather" hidden>
+      <div class="w-main">
+        <div class="w-icon" id="w-icon"></div>
+        <div><div id="w-temp" class="num">--°</div><div class="w-desc" id="w-desc"></div></div>
+        <div class="w-meta" id="w-meta"></div>
+      </div>
+      <div class="w-days" id="w-days"></div>
+    </div>
+
+    <div class="card" id="agenda">
+      <div class="h" data-t="upcoming">Upcoming</div>
+      <ul id="ag-list"></ul>
+    </div>
+
+    <div id="foot"><span id="fx"></span><span id="url"></span></div>
+  </section>
+
+  <section id="right">
+    <div class="slide"><div class="bg"></div><img class="fg" alt=""></div>
+    <div class="slide"><div class="bg"></div><img class="fg" alt=""></div>
+    <div id="photo-empty">
+      <div class="big" data-t="addPhotos">Add your family photos</div>
+      <div class="small" data-t="openPhone">Open this address on your phone (same Wi-Fi)</div>
+      <div class="url" id="empty-url"></div>
+    </div>
+    <div id="verse" hidden><div class="ar"></div><div class="en"></div><div class="ref"></div></div>
+    <div id="cam" hidden><img alt=""><div class="err" hidden></div><div class="lbl"><i></i><span data-t="camera">Camera</span></div></div>
+  </section>
+
+  <section id="prayers"></section>
+</div>
+
+<div id="focus-clock" class="num"></div>
+<div id="banner"></div>
+
+<div id="adhan" hidden>
+  <div class="ring"></div><div class="ring r2"></div>
+  <div class="k" id="adhan-k">Adhan</div>
+  <div class="ar" id="adhan-ar"></div>
+  <div class="en" id="adhan-en"></div>
+  <div class="hint" data-t="stopHint">Press OK on the remote to stop</div>
+</div>
+
+<div id="night" hidden><div class="ninner"><div class="nclock num" id="n-clock"></div><div class="nline num" id="n-line"></div></div></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const DREAM = new URLSearchParams(location.search).has('dream');
+
+const T = {
+  en:{upcoming:'Upcoming',today:'Today',tomorrow:'Tomorrow',in:'in',iqamaIn:'Iqama in',addPhotos:'Add your family photos',
+      openPhone:'Open this address on your phone (same Wi-Fi)',camera:'Camera',stopHint:'Press OK on the remote to stop',
+      adhan:'Adhan',allDay:'All day',noEvents:'Nothing in the next 3 weeks',calHint:'Add your Google Calendar from the phone page',
+      feels:'Feels',hum:'Humidity',wind:'Wind',air:'Air',dusty:'Dusty',kahf:'Friday · Surah Al-Kahf',morning:'Morning adhkar',
+      evening:'Evening adhkar',iftar:'Iftar',imsak:'Imsak',next:'Next',settings:'Settings',camOff:'Camera not reachable',
+      aqi:['Good','Moderate','Sensitive','Unhealthy','Very unhealthy']},
+  ar:{upcoming:'القادم',today:'اليوم',tomorrow:'غدًا',in:'بعد',iqamaIn:'الإقامة بعد',addPhotos:'أضف صور العائلة',
+      openPhone:'افتح هذا العنوان على هاتفك (نفس شبكة الواي فاي)',camera:'الكاميرا',stopHint:'اضغط OK في جهاز التحكم للإيقاف',
+      adhan:'الأذان',allDay:'طوال اليوم',noEvents:'لا مواعيد في الأسابيع الثلاثة القادمة',calHint:'أضف تقويم Google من صفحة الهاتف',
+      feels:'الإحساس',hum:'الرطوبة',wind:'الرياح',air:'الهواء',dusty:'غبار',kahf:'الجمعة · سورة الكهف',morning:'أذكار الصباح',
+      evening:'أذكار المساء',iftar:'الإفطار',imsak:'الإمساك',next:'التالي',settings:'الإعدادات',camOff:'تعذّر الوصول للكاميرا',
+      aqi:['جيد','متوسط','حساس','غير صحي','سيئ جدًا']}
+};
+const PN = {
+  en:{fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha',jumuah:"Jumu'ah"},
+  ar:{fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء',jumuah:'الجمعة'}
+};
+const ORDER = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+const ADHANS = ['fajr','dhuhr','asr','maghrib','isha'];
+
+const VERSES = [
+  {q:1,ar:'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',en:'Verily, in the remembrance of Allah do hearts find rest.',ref:"Ar-Ra'd 13:28"},
+  {q:1,ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',en:'For indeed, with hardship comes ease.',ref:'Ash-Sharh 94:5'},
+  {q:0,ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',en:'Glory be to Allah and His is the praise; glory be to Allah, the Almighty.',ref:'Dhikr'},
+  {q:1,ar:'وَقُل رَّبِّ زِدْنِي عِلْمًا',en:'And say: My Lord, increase me in knowledge.',ref:'Taha 20:114'},
+  {q:1,ar:'فَاذْكُرُونِي أَذْكُرْكُمْ',en:'So remember Me; I will remember you.',ref:'Al-Baqarah 2:152'},
+  {q:0,ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',en:'There is no might nor power except with Allah.',ref:'Dhikr'},
+  {q:1,ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',en:'Our Lord, give us good in this world and good in the Hereafter, and protect us from the Fire.',ref:'Al-Baqarah 2:201'},
+  {q:1,ar:'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ',en:'Whoever relies upon Allah, He is sufficient for him.',ref:'At-Talaq 65:3'},
+  {q:0,ar:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',en:'I seek the forgiveness of Allah and repent to Him.',ref:'Dhikr'},
+  {q:1,ar:'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',en:'Indeed, Allah is with the patient.',ref:'Al-Baqarah 2:153'},
+  {q:1,ar:'رَبِّ اشْرَحْ لِي صَدْرِي',en:'My Lord, expand for me my chest.',ref:'Taha 20:25'},
+  {q:0,ar:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',en:'O Allah, send blessings and peace upon our Prophet Muhammad.',ref:'Salawat'},
+  {q:1,ar:'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ',en:'And your Lord is going to give you, and you will be satisfied.',ref:'Ad-Duha 93:5'},
+  {q:1,ar:'رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',en:'My Lord, have mercy upon them as they raised me when I was small.',ref:'Al-Isra 17:24'}
+];
+
+const IC = (()=>{
+  const w = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const cloudHi = '<path d="M7 14h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 5.6 4.2 4.2 0 0 0 7 14z"/>';
+  return {
+    sun:w('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'),
+    moon:w('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'),
+    partly:w('<circle cx="8" cy="8" r="3"/><path d="M8 2.5v1.2M2.5 8h1.2M4.1 4.1l.9.9M11.9 4.1l-.9.9"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.4-1A3.6 3.6 0 0 0 9 20z"/>'),
+    cloud:w('<path d="M7 18h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/>'),
+    fog:w('<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>'),
+    rain:w(cloudHi+'<path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>'),
+    storm:w(cloudHi+'<path d="M12.5 15l-2 3.5h3l-2 3.5"/>'),
+    snow:w(cloudHi+'<path d="M8 18h.01M12 20h.01M16 18h.01"/>')
+  };
+})();
+const WMO = c => c===0?['sun','Clear','صافٍ']:c<=2?['partly','Partly cloudy','غائم جزئيًا']:c===3?['cloud','Cloudy','غائم']:
+  c<=48?['fog','Haze','ضباب']:c<=67||(c>=80&&c<=82)?['rain','Rain','مطر']:c<=86?['snow','Snow','ثلج']:['storm','Thunderstorm','عاصفة رعدية'];
+
+let S = null, cfg = {}, cfgKey = '', lang = 'en';
+let clockOffset = 0, nightWakeUntil = 0, camFull = false;
+let photoSrc = '[]', photoList = [], photoIdx = -1, slideOn = 0, photoTimer = null;
+let weatherKey = '', calKey = '', verseIdx = Math.floor(Math.random()*VERSES.length);
+
+const now = () => Date.now() + clockOffset;
+const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+const loc = () => lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB';
+
+function fmtTime(ms, withAmPm){
+  const d = new Date(ms);
+  if (cfg.clock24) return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
+  let h = d.getHours() % 12 || 12, m = String(d.getMinutes()).padStart(2,'0');
+  const ap = d.getHours() < 12 ? (lang==='ar'?'ص':'AM') : (lang==='ar'?'م':'PM');
+  return withAmPm === false ? `${h}:${m}` : `${h}:${m} ${ap}`;
+}
+function fmtCount(ms){
+  const s = Math.max(0, Math.round(ms/1000)), h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`;
+}
+function hijri(ms){
+  const d = new Date(ms + (Number(cfg.hijriOffset)||0)*86400000);
+  try {
+    const s = new Intl.DateTimeFormat(lang==='ar'?'ar-SA-u-ca-islamic-umalqura-nu-latn':'en-u-ca-islamic-umalqura',
+      {day:'numeric',month:'long',year:'numeric'}).format(d);
+    const m = +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).formatToParts(d).find(p=>p.type==='month').value;
+    return {s, m};
+  } catch(e){ return {s:'', m:0}; }
+}
+
+/* ---------- state from the TV app ---------- */
+async function poll(){
+  try {
+    const r = await fetch('/api/state', {cache:'no-store'});
+    S = await r.json();
+    clockOffset = S.now - Date.now();
+    const k = JSON.stringify(S.config);
+    if (k !== cfgKey){ cfgKey = k; cfg = S.config; applyConfig(); }
+    setPhotos(S.photos || []);
+    $('#url').textContent = '⚙ ' + S.phoneUrl.replace('http://','');
+    $('#empty-url').textContent = S.phoneUrl;
+    renderBanner();
+    tick();
+  } catch(e){}
+}
+
+function applyConfig(){
+  lang = cfg.lang === 'ar' ? 'ar' : 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.documentElement.style.setProperty('--kb', ((+cfg.photoSeconds||12)+3)+'s');
+  $('#verse').hidden = !cfg.showVerse;
+  restartPhotoTimer();
+  applyCamera();
+  const wk = cfg.lat+','+cfg.lng+','+lang;
+  if (wk !== weatherKey){ weatherKey = wk; loadWeather(); loadFx(); }
+  if ((cfg.icsUrl||'')+lang !== calKey){ calKey = (cfg.icsUrl||'')+lang; loadCalendar(); }
+  showVerse();
+}
+
+/* ---------- every second ---------- */
+function tick(){
+  if (!S) return;
+  const n = now(), d = new Date(n);
+  const hm = fmtTime(n, false);
+  $('#hhmm').textContent = hm;
+  $('#sec').textContent = String(d.getSeconds()).padStart(2,'0');
+  $('#ampm').textContent = cfg.clock24 ? '' : (d.getHours()<12 ? (lang==='ar'?'ص':'am') : (lang==='ar'?'م':'pm'));
+  $('#greg').textContent = d.toLocaleDateString(loc(), {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const hj = hijri(n);
+  $('#hijri').textContent = hj.s;
+  $('#focus-clock').textContent = fmtTime(n);
+  renderPrayers(n, d, hj);
+  renderNight(n, d);
+  renderAdhan();
+}
+
+function dayTimes(n){
+  const td = S.prayers.today, tm = S.prayers.tomorrow;
+  return n > td.isha + 45*60000 ? {times: tm, tomorrow: true} : {times: td, tomorrow: false};
+}
+
+function renderPrayers(n, d, hj){
+  const {times, tomorrow} = dayTimes(n);
+  const ramadan = hj.m === 9, friday = d.getDay() === 5 && !tomorrow;
+  let next = ORDER.find(p => times[p] > n) || 'fajr';
+  let iqama = null;
+  for (const p of ADHANS){
+    const m = +((cfg.iqama||{})[p]) || 0;
+    if (m > 0 && n >= times[p] && n < times[p] + m*60000) iqama = p;
+  }
+  const other = lang === 'ar' ? 'en' : 'ar';
+  const html = ORDER.map(p => {
+    const name = (p==='dhuhr' && friday) ? 'jumuah' : p;
+    let cls = 'p ' + p, status = '', tag = '';
+    if (iqama === p){ cls += ' iqama'; status = `${t('iqamaIn')} ${fmtCount(times[p] + (+cfg.iqama[p])*60000 - n)}`; }
+    else if (p === next){ cls += ' next'; status = `${t('in')} ${fmtCount(times[p] - n)}`; }
+    else if (times[p] < n) cls += ' past';
+    if (ramadan && p === 'maghrib') tag = t('iftar');
+    if (ramadan && p === 'fajr' && !status) status = `${t('imsak')} ${fmtTime(times.fajr - 10*60000)}`;
+    const tm = fmtTime(times[p], false), ap = cfg.clock24 ? '' : (new Date(times[p]).getHours()<12?(lang==='ar'?'ص':'AM'):(lang==='ar'?'م':'PM'));
+    return `<div class="${cls}">${tag?`<span class="tag">${tag}</span>`:''}
+      <div class="names"><span class="n1">${PN[lang][name]}</span><span class="n2">${PN[other][name]}</span></div>
+      <div class="t num">${tm}<small>${ap}</small></div><div class="s num">${status}</div></div>`;
+  }).join('');
+  const box = $('#prayers');
+  if (box.dataset.h !== html){ box.innerHTML = html; box.dataset.h = html; }
+
+  // chips: next prayer, second clock, friday / adhkar
+  const nt = times[next];
+  const chips = [];
+  chips.push(`<span class="chip gold">${t('next')} · <b>${PN[lang][next==='dhuhr'&&friday?'jumuah':next]}</b> ${fmtCount(nt - n)}</span>`);
+  if (cfg.secondTz){
+    try {
+      const s = new Date(n).toLocaleTimeString(cfg.clock24?'en-GB':'en-US',{timeZone:cfg.secondTz,hour:'numeric',minute:'2-digit',hour12:!cfg.clock24});
+      chips.push(`<span class="chip">${cfg.secondLabel||cfg.secondTz} <b class="num">${s}</b></span>`);
+    } catch(e){}
+  }
+  const td = S.prayers.today;
+  if (friday && n < td.dhuhr) chips.push(`<span class="chip">${t('kahf')}</span>`);
+  else if (n >= td.fajr && n < td.sunrise + 60*60000) chips.push(`<span class="chip">${t('morning')}</span>`);
+  else if (n >= td.asr && n < td.maghrib) chips.push(`<span class="chip">${t('evening')}</span>`);
+  const ch = chips.join('');
+  if ($('#chips').dataset.h !== ch){ $('#chips').innerHTML = ch; $('#chips').dataset.h = ch; }
+}
+
+/* ---------- night mode ---------- */
+function mins(s){ const [h,m] = String(s||'0:0').split(':').map(Number); return (h||0)*60 + (m||0); }
+function inNight(d){
+  const a = mins(cfg.nightStart), b = mins(cfg.nightEnd), x = d.getHours()*60 + d.getMinutes();
+  if (a === b) return false;
+  return a < b ? (x >= a && x < b) : (x >= a || x < b);
+}
+function renderNight(n, d){
+  const on = inNight(d) && n > nightWakeUntil && !(S.adhan && S.adhan.playing);
+  document.body.classList.toggle('night', on);
+  $('#night').hidden = !on;
+  if (!on) return;
+  $('#n-clock').textContent = fmtTime(n, false);
+  const {times} = dayTimes(n);
+  const next = ORDER.find(p => p!=='sunrise' && times[p] > n) || 'fajr';
+  $('#n-line').textContent = `${PN[lang][next]} ${fmtTime(times[next])} · ${hijri(n).s}`;
+}
+
+/* ---------- adhan overlay ---------- */
+function renderAdhan(){
+  const p = S.adhan && S.adhan.playing;
+  $('#adhan').hidden = !p;
+  if (!p) return;
+  $('#adhan-k').textContent = t('adhan');
+  $('#adhan-ar').textContent = 'صلاة ' + (PN.ar[p] || '');
+  $('#adhan-en').textContent = (PN.en[p] || '') + ' · ' + fmtTime(S.adhan.since);
+}
+
+/* ---------- message banner ---------- */
+function renderBanner(){
+  const m = S.message, b = $('#banner');
+  if (m && m.text){ if (b.textContent !== m.text) b.textContent = m.text; b.classList.add('on'); }
+  else b.classList.remove('on');
+}
+
+/* ---------- photos ---------- */
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function setPhotos(list){
+  const k = JSON.stringify(list);
+  if (k === photoSrc) return;
+  const added = list.filter(x => !photoList.includes(x));
+  photoSrc = k;
+  photoList = shuffle(list.slice());
+  $('#photo-empty').hidden = list.length > 0;
+  if (!list.length){ document.querySelectorAll('.slide').forEach(s=>s.classList.remove('on')); return; }
+  // show a newly uploaded photo straight away
+  if (added.length){ photoIdx = photoList.indexOf(added[added.length-1]) - 1; }
+  showPhoto(1); restartPhotoTimer();
+}
+function showPhoto(step){
+  if (!photoList.length) return;
+  photoIdx = (photoIdx + step + photoList.length) % photoList.length;
+  const url = '/photos/' + encodeURIComponent(photoList[photoIdx]);
+  const img = new Image();
+  img.onload = () => {
+    const slides = document.querySelectorAll('.slide');
+    const nxt = slides[slideOn ^ 1];
+    nxt.querySelector('.bg').style.backgroundImage = `url("${url}")`;
+    const fg = nxt.querySelector('.fg');
+    fg.src = url;
+    nxt.classList.remove('on'); void nxt.offsetWidth;
+    nxt.classList.add('on'); slides[slideOn].classList.remove('on');
+    slideOn ^= 1;
+  };
+  img.src = url;
+}
+function restartPhotoTimer(){
+  clearInterval(photoTimer);
+  photoTimer = setInterval(() => showPhoto(1), Math.max(4, +cfg.photoSeconds || 12) * 1000);
+}
+
+/* ---------- verse / dhikr ---------- */
+function showVerse(){
+  if (!cfg.showVerse) return;
+  const v = VERSES[verseIdx % VERSES.length], el = $('#verse');
+  el.classList.add('fade');
+  setTimeout(() => {
+    el.querySelector('.ar').textContent = v.q ? `﴿${v.ar}﴾` : v.ar;
+    el.querySelector('.en').textContent = v.en;
+    el.querySelector('.ref').textContent = v.ref;
+    el.classList.remove('fade');
+  }, 1200);
+}
+setInterval(() => { verseIdx++; showVerse(); }, 120000);
+
+/* ---------- camera (phone as IP camera) ---------- */
+const camImg = $('#cam img');
+function applyCamera(){
+  const url = (cfg.cameraUrl||'').trim(), cam = $('#cam');
+  const show = url && (cfg.cameraMode === 'pip' || camFull);
+  if (!show){ cam.hidden = true; camImg.removeAttribute('src'); camImg.dataset.src = ''; return; }
+  cam.hidden = false;
+  cam.classList.toggle('full', camFull);
+  if (camImg.dataset.src !== url){ camImg.dataset.src = url; $('#cam .err').hidden = true; camImg.src = url; }
+}
+camImg.addEventListener('load', () => { $('#cam .err').hidden = true; camImg.style.visibility = ''; });
+camImg.addEventListener('error', () => {
+  if (!camImg.dataset.src) return;
+  const e = $('#cam .err'); e.textContent = t('camOff'); e.hidden = false; camImg.style.visibility = 'hidden';
+  setTimeout(() => { const u = camImg.dataset.src; if (u) camImg.src = u + (u.includes('?')?'&':'?') + 't=' + Date.now(); }, 6000);
+});
+
+/* ---------- weather (Open-Meteo, no key needed) ---------- */
+async function loadWeather(){
+  if (cfg.lat == null) return;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lng}` +
+      `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`;
+    const w = await (await fetch(u)).json();
+    let aq = null;
+    try { aq = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${cfg.lat}&longitude=${cfg.lng}&current=us_aqi,dust`)).json(); } catch(e){}
+    const c = w.current, [ic, en, ar] = WMO(c.weather_code);
+    $('#w-icon').innerHTML = (ic === 'sun' && !c.is_day) ? IC.moon : IC[ic];
+    $('#w-temp').textContent = Math.round(c.temperature_2m) + '°';
+    let desc = lang === 'ar' ? ar : en;
+    const meta = [
+      `${t('feels')} <b class="num">${Math.round(c.apparent_temperature)}°</b>`,
+      `${t('hum')} <b class="num">${c.relative_humidity_2m}%</b>`,
+      `${t('wind')} <b class="num">${Math.round(c.wind_speed_10m)} km/h</b>`
+    ];
+    if (aq && aq.current && aq.current.us_aqi != null){
+      const v = aq.current.us_aqi, lv = v<=50?0:v<=100?1:v<=150?2:v<=200?3:4;
+      const col = ['#46c37b','#e9c46a','#f4a261','#e76f51','#b5179e'][lv];
+      meta.push(`${t('air')} <span class="aqi num" style="background:${col}">${v}</span> ${t('aqi')[lv]}`);
+      if ((aq.current.dust||0) > 150) desc += ' · ' + t('dusty');
+    }
+    $('#w-desc').textContent = desc;
+    $('#w-meta').innerHTML = meta.map(x => `<div>${x}</div>`).join('');
+    const days = [1,2,3].map(i => {
+      const dt = new Date(w.daily.time[i] + 'T12:00:00');
+      return `<div class="w-day">${IC[WMO(w.daily.weather_code[i])[0]]}<span>${dt.toLocaleDateString(loc(),{weekday:'short'})}<br>
+        <b class="num">${Math.round(w.daily.temperature_2m_max[i])}°</b> <span class="num">${Math.round(w.daily.temperature_2m_min[i])}°</span></span></div>`;
+    }).join('');
+    $('#w-days').innerHTML = days;
+    $('#weather').hidden = false;
+    fitAgenda();
+  } catch(e){ /* offline: keep last */ }
+}
+setInterval(loadWeather, 20*60000);
+
+/* ---------- currency ---------- */
+async function loadFx(){
+  const list = String(cfg.currencies||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+  if (!list.length){ $('#fx').textContent = ''; return; }
+  try {
+    const r = await (await fetch('https://open.er-api.com/v6/latest/QAR')).json();
+    $('#fx').textContent = '1 QAR = ' + list.filter(c => r.rates[c]).map(c => `${r.rates[c].toFixed(c==='USD'||c==='EUR'?3:2)} ${c}`).join(' · ');
+  } catch(e){}
+}
+setInterval(loadFx, 6*3600000);
+
+/* ---------- calendar ---------- */
+async function loadCalendar(){
+  const ul = $('#ag-list');
+  try {
+    const r = await (await fetch('/api/calendar', {cache:'no-store'})).json();
+    if (!r.configured){ ul.innerHTML = `<li class="ag-empty">${t('calHint')}</li>`; return; }
+    const n = now();
+    const evs = (r.events||[]).filter(e => e.end > n || (e.allDay && e.start + 86400000 > n)).slice(0, 6);
+    if (!evs.length){ ul.innerHTML = `<li class="ag-empty">${t('noEvents')}</li>`; return; }
+    const today = new Date(n); today.setHours(0,0,0,0);
+    ul.innerHTML = evs.map(e => {
+      const d = new Date(e.start), dd = new Date(e.start); dd.setHours(0,0,0,0);
+      const diff = Math.round((dd - today)/86400000);
+      const day = diff <= 0 ? t('today') : diff === 1 ? t('tomorrow') : d.toLocaleDateString(loc(),{weekday:'short',day:'numeric'});
+      const when = e.allDay ? day : `${day} · ${fmtTime(e.start)}`;
+      const safe = String(e.title).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+      return `<li><span class="ag-when num">${when}</span><span class="ag-title">${safe}</span></li>`;
+    }).join('');
+    fitAgenda();
+  } catch(e){}
+}
+setInterval(loadCalendar, 10*60000);
+// hide agenda items that don't fully fit in the card
+function fitAgenda(){
+  const items = Array.from(document.querySelectorAll('#ag-list li'));
+  items.forEach(li => li.style.display = '');
+  const bottom = $('#agenda').getBoundingClientRect().bottom - 12;
+  for (let i = items.length - 1; i > 0 && items[i].getBoundingClientRect().bottom > bottom; i--) items[i].style.display = 'none';
+}
+setInterval(fitAgenda, 5000);
+
+/* ---------- remote control ---------- */
+document.addEventListener('keydown', e => {
+  const k = e.key, n = now();
+  if (document.body.classList.contains('night')){ nightWakeUntil = n + 3*60000; tick(); e.preventDefault(); return; }
+  if (k === 'Enter' || k === ' ' || e.keyCode === 23){
+    e.preventDefault();
+    if (S && S.adhan && S.adhan.playing){ fetch('/api/adhan/stop', {method:'POST'}).then(poll); return; }
+    if ((cfg.cameraUrl||'').trim()){ camFull = !camFull; applyCamera(); }
+  } else if (k === 'ArrowRight' || k === 'ArrowLeft'){
+    e.preventDefault();
+    const fwd = (k === 'ArrowRight') !== (lang === 'ar');
+    showPhoto(fwd ? 1 : -1); restartPhotoTimer();
+  } else if (k === 'ArrowDown'){
+    e.preventDefault(); document.body.classList.add('focus');
+  } else if (k === 'ArrowUp'){
+    e.preventDefault(); document.body.classList.remove('focus'); if (camFull){ camFull = false; applyCamera(); }
+  }
+});
+
+/* ---------- burn-in protection: drift the layout a few pixels ---------- */
+setInterval(() => {
+  const x = Math.round(Math.random()*12-6), y = Math.round(Math.random()*12-6);
+  $('#stage').style.transform = `translate(${x}px,${y}px)`;
+  $('#night .ninner').style.transform = `translate(${x*8}px,${y*6}px)`;
+}, 90000);
+
+setInterval(tick, 1000);
+setInterval(poll, 3000);
+poll();
+</script>
+</body>
+</html>

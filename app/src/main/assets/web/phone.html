@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<title>Dar · TV settings</title>
+<style>
+:root{--bg:#0b0e14;--card:#141821;--line:#232837;--text:#f4efe6;--muted:#9aa0ad;--gold:#d9b26f;--maroon:#8a1538;--ok:#46c37b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Roboto,"Noto Sans Arabic",sans-serif;padding:0 0 6rem}
+header{position:sticky;top:0;z-index:5;background:rgba(11,14,20,.92);backdrop-filter:blur(10px);padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+header .dot.on{background:var(--ok)}
+header small{color:var(--muted);margin-inline-start:auto;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+h2{font-size:15px;margin:0 0 12px;color:var(--gold);font-weight:600;letter-spacing:.02em}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=url],input[type=time],select,textarea{width:100%;background:#0e1118;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}
+textarea{min-height:76px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 1fr .7fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.prow:last-child{border:0}
+.prow.head{color:var(--muted);font-size:12px}
+.prow input[type=number]{padding:8px;text-align:center}
+.prow .tm{color:var(--gold);font-variant-numeric:tabular-nums}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:#232837;color:var(--text);cursor:pointer}
+button.primary{background:var(--gold);color:#1a1205;font-weight:600}
+button.danger{background:transparent;color:#ff8a9a;border:1px solid #5a2430}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.hint code{background:#0e1118;padding:1px 6px;border-radius:6px;color:var(--text)}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.switch span{font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#0e1118}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);font-size:15px}
+.status{font-size:13px;margin-top:8px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#0e1118;border:1px solid var(--line);margin-inline-start:6px}
+.pill.ok{color:var(--ok);border-color:#24533a}
+#savebar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(11,14,20,.95);border-top:1px solid var(--line);display:flex;gap:10px;justify-content:center}
+#savebar button{flex:1;max-width:610px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1d2230;border:1px solid var(--line);padding:10px 16px;border-radius:12px;transition:.3s;font-size:14px;z-index:10}
+#toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header><span class="dot" id="dot"></span><h1>Dar · TV settings</h1><small id="ver"></small></header>
+<main>
+
+<section>
+  <h2>💬 Message on the TV</h2>
+  <textarea id="msg" placeholder="Dinner is ready 🍽️"></textarea>
+  <div class="grid2">
+    <div><label>Show for</label>
+      <select id="msgSecs"><option value="60">1 minute</option><option value="300" selected>5 minutes</option><option value="1800">30 minutes</option><option value="7200">2 hours</option></select></div>
+    <div style="display:flex;align-items:flex-end;gap:8px"><button class="primary" style="flex:1" onclick="sendMsg()">Send</button><button onclick="clearMsg()">Clear</button></div>
+  </div>
+</section>
+
+<section>
+  <h2>🖼️ Photos <span class="pill" id="pcount">0</span></h2>
+  <input type="file" id="pfile" accept="image/*" multiple hidden onchange="uploadPhotos(this.files)">
+  <button class="primary" onclick="$('#pfile').click()">Add photos</button>
+  <div class="status" id="pstatus">Photos are resized to 1920px before upload, so they stay small.</div>
+  <label>Seconds per photo</label><input type="number" id="photoSeconds" min="4" max="300">
+  <div class="photos" id="plist"></div>
+</section>
+
+<section>
+  <h2>🕌 Adhan</h2>
+  <div class="switch"><span>Main adhan <span class="pill" id="aNormal">default chime</span></span>
+    <span><input type="file" id="afile" accept="audio/*" hidden onchange="uploadAudio(this.files[0],'normal')"><button onclick="$('#afile').click()">Upload</button></span></div>
+  <div class="switch"><span>Fajr adhan <span class="pill" id="aFajr">uses main</span></span>
+    <span><input type="file" id="ffile" accept="audio/*" hidden onchange="uploadAudio(this.files[0],'fajr')"><button onclick="$('#ffile').click()">Upload</button></span></div>
+  <div class="hint">Upload an MP3 of your favourite muezzin. Until then the TV plays a short chime.</div>
+  <label>Adhan volume: <b id="volv"></b>%</label><input type="range" id="adhanVolume" min="5" max="100" step="5" oninput="$('#volv').textContent=this.value">
+  <div class="switch"><span>Wake the TV for adhan</span><input type="checkbox" id="wakeScreen"></div>
+  <div class="btns"><button onclick="api('/api/adhan/test?prayer=dhuhr','POST').then(()=>toast('Playing on the TV…'))">▶ Test adhan</button><button onclick="api('/api/adhan/stop','POST')">■ Stop</button></div>
+</section>
+
+<section>
+  <h2>🕰️ Prayer times</h2>
+  <div class="prow head"><span>Prayer</span><span>Adjust (min)</span><span>Iqama (min)</span><span>Adhan</span></div>
+  <div id="prows"></div>
+  <div class="hint">Times shown are today's. Use “Adjust” to match your local mosque exactly.</div>
+</section>
+
+<section>
+  <h2>📍 Location & method</h2>
+  <label>City</label>
+  <select id="preset" onchange="applyPreset()"></select>
+  <div class="grid2"><div><label>Latitude</label><input type="number" step="0.0001" id="lat"></div><div><label>Longitude</label><input type="number" step="0.0001" id="lng"></div></div>
+  <div class="grid2">
+    <div><label>Calculation</label><select id="method">
+      <option value="qatar">Qatar (Awqaf)</option><option value="umm_al_qura">Umm al-Qura</option><option value="morocco">Morocco (Habous)</option>
+      <option value="mwl">Muslim World League</option><option value="egypt">Egyptian</option><option value="dubai">Dubai</option>
+      <option value="kuwait">Kuwait</option><option value="karachi">Karachi</option><option value="isna">ISNA</option></select></div>
+    <div><label>Asr</label><select id="asr"><option value="shafi">Standard (Shafi'i, Maliki, Hanbali)</option><option value="hanafi">Hanafi</option></select></div>
+  </div>
+  <label>Hijri date correction (days)</label><input type="number" id="hijriOffset" min="-2" max="2">
+</section>
+
+<section>
+  <h2>📺 Display</h2>
+  <div class="grid2">
+    <div><label>Language</label><select id="lang"><option value="en">English</option><option value="ar">العربية</option></select></div>
+    <div><label>Clock</label><select id="clock24"><option value="false">12-hour</option><option value="true">24-hour</option></select></div>
+  </div>
+  <div class="grid2">
+    <div><label>Second clock label</label><input type="text" id="secondLabel"></div>
+    <div><label>Second clock time zone</label><select id="secondTz">
+      <option value="">— none —</option><option>Africa/Casablanca</option><option>Europe/Madrid</option><option>Europe/Paris</option><option>Europe/London</option>
+      <option>Asia/Riyadh</option><option>Asia/Dubai</option><option>Africa/Cairo</option><option>America/New_York</option></select></div>
+  </div>
+  <div class="grid2">
+    <div><label>Night mode from</label><input type="time" id="nightStart"></div>
+    <div><label>until</label><input type="time" id="nightEnd"></div>
+  </div>
+  <div class="hint">Night mode shows only a dim clock (easy on the eyes and the screen).</div>
+  <label>Exchange rates (from QAR)</label><input type="text" id="currencies" placeholder="MAD,USD">
+  <div class="switch"><span>Show verse / dhikr on photos</span><input type="checkbox" id="showVerse"></div>
+  <div class="switch"><span>Open Dar when the TV starts</span><input type="checkbox" id="launchOnBoot"></div>
+</section>
+
+<section>
+  <h2>📷 Camera</h2>
+  <label>Camera address (MJPEG)</label><input type="url" id="cameraUrl" placeholder="http://192.168.1.50:8080/video">
+  <label>Show</label><select id="cameraMode"><option value="off">Only when I press OK on the remote</option><option value="pip">Always, in the corner of the photos</option></select>
+  <div class="hint">Spare Android phone: install <b>IP Webcam</b>, tap <i>Start server</i>, then type the address it shows followed by <code>/video</code>. Keep the phone on its charger.</div>
+</section>
+
+<section>
+  <h2>📅 Calendar</h2>
+  <label>Google Calendar secret iCal address</label><input type="url" id="icsUrl" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics">
+  <div class="hint">On a computer: Google Calendar → ⚙ Settings → pick your calendar → <i>Integrate calendar</i> → copy <b>Secret address in iCal format</b>.</div>
+</section>
+
+<section>
+  <h2>🎮 Remote control</h2>
+  <div class="hint" style="font-size:14px;line-height:1.8">
+    <b>OK</b> — stop the adhan · show/hide the camera full screen<br>
+    <b>◀ ▶</b> — previous / next photo<br>
+    <b>▼</b> — photos full screen · <b>▲</b> — back to the dashboard<br>
+    Any button during night mode wakes the dashboard for 3 minutes.
+  </div>
+</section>
+
+</main>
+<div id="savebar"><button class="primary" onclick="save()">Save settings</button></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const PRAYERS = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+const LABEL = {fajr:'Fajr الفجر',sunrise:'Sunrise الشروق',dhuhr:'Dhuhr الظهر',asr:'Asr العصر',maghrib:'Maghrib المغرب',isha:'Isha العشاء'};
+const PRESETS = [
+  ['Doha',25.2854,51.5310,'qatar'],['Al Wakrah',25.1659,51.5976,'qatar'],['Al Rayyan',25.2919,51.4244,'qatar'],
+  ['Lusail',25.4207,51.4904,'qatar'],['Al Khor',25.6804,51.4969,'qatar'],['Dukhan',25.4248,50.7826,'qatar'],
+  ['Casablanca',33.5731,-7.5898,'morocco'],['Rabat',34.0209,-6.8416,'morocco'],['Marrakech',31.6295,-7.9811,'morocco'],
+  ['Fes',34.0181,-5.0078,'morocco'],['Tangier',35.7595,-5.8340,'morocco'],['Agadir',30.4278,-9.5981,'morocco'],
+  ['Makkah',21.3891,39.8579,'umm_al_qura'],['Madinah',24.5247,39.5692,'umm_al_qura']
+];
+let S = null;
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
+async function api(url, method='GET', body){
+  const opt = {method};
+  if (body !== undefined){ opt.body = typeof body === 'string' || body instanceof Blob ? body : JSON.stringify(body); }
+  const r = await fetch(url, opt);
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+function fmt(ms){ return new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+
+async function load(){
+  try { S = await api('/api/state'); $('#dot').classList.add('on'); }
+  catch(e){ $('#dot').classList.remove('on'); toast('Cannot reach the TV'); return; }
+  const c = S.config;
+  $('#ver').textContent = 'v' + S.version;
+  for (const id of ['photoSeconds','adhanVolume','lat','lng','method','asr','hijriOffset','lang','secondLabel','secondTz','nightStart','nightEnd','currencies','cameraUrl','cameraMode','icsUrl']){
+    const el = $('#'+id); if (el) el.value = c[id] ?? '';
+  }
+  $('#clock24').value = String(!!c.clock24);
+  for (const id of ['wakeScreen','showVerse','launchOnBoot']) $('#'+id).checked = !!c[id];
+  $('#volv').textContent = c.adhanVolume;
+  $('#preset').innerHTML = '<option value="">Custom</option>' + PRESETS.map((p,i)=>`<option value="${i}" ${p[0]===c.city?'selected':''}>${p[0]}</option>`).join('');
+  $('#prows').innerHTML = PRAYERS.map(p => `<div class="prow"><span>${LABEL[p]}<br><span class="tm">${fmt(S.prayers.today[p])}</span></span>
+    <input type="number" id="adj_${p}" value="${(c.adjust||{})[p]||0}">
+    ${p==='sunrise' ? '<span></span><span></span>' : `<input type="number" id="iq_${p}" min="0" value="${(c.iqama||{})[p]||0}">
+    <input type="checkbox" id="on_${p}" ${(c.adhanOn||{})[p]!==false?'checked':''}>`}</div>`).join('');
+  $('#aNormal').textContent = S.audio.normal ? 'custom ✓' : 'default chime'; $('#aNormal').classList.toggle('ok', S.audio.normal);
+  $('#aFajr').textContent = S.audio.fajr ? 'custom ✓' : 'uses main'; $('#aFajr').classList.toggle('ok', S.audio.fajr);
+  renderPhotos();
+}
+
+function renderPhotos(){
+  $('#pcount').textContent = S.photos.length;
+  $('#plist').innerHTML = S.photos.slice().reverse().map(n => `<div class="ph"><img loading="lazy" src="/photos/${encodeURIComponent(n)}"><button onclick="delPhoto('${n}')">✕</button></div>`).join('');
+}
+
+function applyPreset(){
+  const i = $('#preset').value; if (i==='') return;
+  const p = PRESETS[+i]; $('#lat').value = p[1]; $('#lng').value = p[2]; $('#method').value = p[3];
+}
+
+async function save(){
+  const c = {
+    photoSeconds: +$('#photoSeconds').value || 12,
+    adhanVolume: +$('#adhanVolume').value,
+    wakeScreen: $('#wakeScreen').checked, showVerse: $('#showVerse').checked, launchOnBoot: $('#launchOnBoot').checked,
+    lat: +$('#lat').value, lng: +$('#lng').value, method: $('#method').value, asr: $('#asr').value,
+    hijriOffset: +$('#hijriOffset').value || 0, lang: $('#lang').value, clock24: $('#clock24').value === 'true',
+    secondLabel: $('#secondLabel').value.trim(), secondTz: $('#secondTz').value,
+    nightStart: $('#nightStart').value, nightEnd: $('#nightEnd').value, currencies: $('#currencies').value,
+    cameraUrl: $('#cameraUrl').value.trim(), cameraMode: $('#cameraMode').value, icsUrl: $('#icsUrl').value.trim(),
+    adjust:{}, iqama:{}, adhanOn:{}
+  };
+  const i = $('#preset').value; c.city = i==='' ? 'Custom' : PRESETS[+i][0];
+  for (const p of PRAYERS){
+    c.adjust[p] = +$('#adj_'+p).value || 0;
+    if (p !== 'sunrise'){ c.iqama[p] = +$('#iq_'+p).value || 0; c.adhanOn[p] = $('#on_'+p).checked; }
+  }
+  try { await api('/api/config','POST',c); toast('Saved ✓ — the TV updates in a few seconds'); load(); }
+  catch(e){ toast('Could not save: ' + e.message); }
+}
+
+async function sendMsg(){
+  const text = $('#msg').value.trim(); if (!text) return;
+  await api('/api/message','POST',{text, seconds:+$('#msgSecs').value}); toast('Sent to the TV');
+}
+async function clearMsg(){ await api('/api/message','DELETE'); toast('Cleared'); }
+
+function resize(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1920, s = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(img.width*s); cv.height = Math.round(img.height*s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.86);
+    };
+    img.onerror = () => rej(new Error('Not an image this browser can read'));
+    img.src = url;
+  });
+}
+async function uploadPhotos(files){
+  const list = Array.from(files||[]); let done = 0, failed = 0;
+  for (const f of list){
+    $('#pstatus').textContent = `Uploading ${done+1} of ${list.length}…`;
+    try {
+      const blob = await resize(f);
+      await api('/api/photos?name=' + encodeURIComponent('p_' + Date.now() + '_' + done + '.jpg'), 'PUT', blob);
+    } catch(e){ failed++; }
+    done++;
+  }
+  $('#pstatus').textContent = `${done-failed} photo(s) added` + (failed?`, ${failed} failed`:'') + '.';
+  $('#pfile').value = '';
+  load();
+}
+async function delPhoto(n){ if (!confirm('Remove this photo from the TV?')) return; await api('/api/photos?name='+encodeURIComponent(n),'DELETE'); load(); }
+async function uploadAudio(file, type){
+  if (!file) return;
+  toast('Uploading adhan…');
+  try { await api('/api/adhan-audio?type='+type,'PUT',file); toast('Adhan saved ✓'); load(); }
+  catch(e){ toast('Upload failed'); }
+}
+
+load();
+setInterval(async () => { try { await fetch('/api/state',{cache:'no-store'}); $('#dot').classList.add('on'); } catch(e){ $('#dot').classList.remove('on'); } }, 15000);
+</script>
+</body>
+</html>
