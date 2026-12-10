@@ -30,6 +30,12 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
     @Volatile private var message: JSONObject? = null
     @Volatile private var player: JSONObject? = null
 
+    fun showMessage(text: String, secs: Int) {
+        message = JSONObject().put("text", text.take(300)).put("until", System.currentTimeMillis() + secs * 1000L)
+    }
+
+    fun stopSound() { player = null }
+
     private val photosDir: File
         get() = File(ctx.filesDir, "photos").apply { mkdirs() }
 
@@ -270,6 +276,52 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
 
             r.path == "/api/calendar" -> json(out, CalendarFeed.events(ctx))
 
+            r.path == "/api/log" && r.method == "POST" -> {
+                val type = JSONObject(r.text()).optString("type")
+                if (type !in FamilyLog.TYPES) send(out, 400, "text/plain", "Unknown type".toByteArray())
+                else json(out, JSONObject().put("ok", true).put("entry", FamilyLog.add(ctx, type)))
+            }
+
+            r.path == "/api/log" && r.method == "DELETE" -> {
+                FamilyLog.remove(ctx, r.query["id"].orEmpty())
+                ok(out)
+            }
+
+            r.path == "/api/say" -> {
+                Speaker.say(ctx, JSONObject(r.text().ifEmpty { "{}" }).optString("text").take(400))
+                ok(out)
+            }
+
+            r.path == "/api/times" -> {
+                val cfg = Config.load(ctx)
+                val days = (r.query["days"]?.toIntOrNull() ?: 7).coerceIn(1, 31)
+                val arr = JSONArray()
+                val d0 = LocalDate.now()
+                for (i in 0 until days) {
+                    val d = d0.plusDays(i.toLong())
+                    val t = JSONObject()
+                    PrayerCalc.times(cfg, d).forEach { (k, v) -> t.put(k, v) }
+                    arr.put(JSONObject().put("date", d.toString()).put("times", t))
+                }
+                json(out, JSONObject().put("days", arr))
+            }
+
+            r.path == "/api/telegram" -> {
+                val pend = JSONArray()
+                synchronized(Telegram.pending) { Telegram.pending.forEach { (id, name) -> pend.put(JSONObject().put("id", id).put("name", name)) } }
+                json(out, JSONObject().put("status", Telegram.status).put("pending", pend))
+            }
+
+            r.path == "/api/telegram/approve" && r.method == "POST" -> {
+                val b = JSONObject(r.text())
+                val id = b.optLong("id")
+                val arr = Config.load(ctx).optJSONArray("telegramChats") ?: JSONArray()
+                arr.put(JSONObject().put("id", id).put("name", b.optString("name")))
+                Config.save(ctx, JSONObject().put("telegramChats", arr))
+                synchronized(Telegram.pending) { Telegram.pending.remove(id) }
+                ok(out)
+            }
+
             // Sound on the TV: Quran radio, white noise, lullaby (played by the dashboard)
             r.path == "/api/player" && r.method == "POST" -> {
                 val p = JSONObject(r.text())
@@ -346,6 +398,7 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
                     .put("normal", AdhanService.audioFile(ctx, "normal").exists())
                     .put("fajr", AdhanService.audioFile(ctx, "fajr").exists())
             )
+            .put("motion", JSONObject().put("last", Motion.lastMotion).put("ok", Motion.ok))
             .put("version", BuildConfig.VERSION_NAME)
     }
 

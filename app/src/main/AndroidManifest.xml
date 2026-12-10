@@ -53,6 +53,7 @@
         </service>
 
         <receiver android:name=".AdhanReceiver" android:exported="false" />
+        <receiver android:name=".AnnounceReceiver" android:exported="false" />
 
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

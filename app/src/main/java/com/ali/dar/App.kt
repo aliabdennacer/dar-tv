@@ -22,5 +22,9 @@ class App : Application() {
         server = DashboardServer(this, PORT)
         server.start()
         AdhanScheduler.schedule(this)
+        Telegram.start(this) { text ->
+            if (text == "\u0000stop") server.stopSound() else server.showMessage(text, 300)
+        }
+        Motion.start(this)
     }
 }

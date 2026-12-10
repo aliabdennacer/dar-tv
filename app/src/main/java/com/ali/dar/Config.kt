@@ -42,7 +42,19 @@ object Config {
       "panelSeconds": 20,
       "teamId": "",
       "teamName": "",
-      "liveSky": true
+      "liveSky": true,
+      "telegramToken": "",
+      "telegramChats": [],
+      "announceBefore": 10,
+      "voiceLang": "auto",
+      "briefingTime": "",
+      "speakReminders": true,
+      "logName": "Baby",
+      "log": [],
+      "khatm": 0,
+      "ramadanPreview": false,
+      "motionWake": false,
+      "motionIdleMinutes": 15
     }
     """
 

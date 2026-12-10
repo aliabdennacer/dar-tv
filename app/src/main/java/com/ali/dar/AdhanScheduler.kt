@@ -28,6 +28,7 @@ object AdhanScheduler {
 
     /** Keeps exactly one alarm set: the next adhan. */
     fun schedule(ctx: Context) {
+        try { Announcer.schedule(ctx) } catch (_: Exception) {}
         val am = ctx.getSystemService(AlarmManager::class.java)
         val nxt = next(ctx)
         val intent = Intent(ctx, AdhanReceiver::class.java).putExtra("prayer", nxt?.first ?: "")
