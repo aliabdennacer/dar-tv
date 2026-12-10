@@ -195,6 +195,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <label>Exchange rates (from QAR)</label><input type="text" id="currencies" placeholder="MAD,USD">
   <div class="switch"><span>Show verse / dhikr on photos</span><input type="checkbox" id="showVerse"></div>
   <div class="switch"><span>Open Dar when the TV starts</span><input type="checkbox" id="launchOnBoot"></div>
+  <div class="switch"><span>Live sky animation (turn off if the TV feels slow)</span><input type="checkbox" id="liveSky"></div>
   <div class="switch"><span>Islamic occasions & sunnah fast reminders</span><input type="checkbox" id="occasions"></div>
   <div class="switch"><span>Word of the day (English · Arabic · French)</span><input type="checkbox" id="wordOfDay"></div>
   <div class="switch"><span>News headlines</span><input type="checkbox" id="showNews"></div>
@@ -270,7 +271,7 @@ async function load(){
     const el = $('#'+id); if (el) el.value = c[id] ?? '';
   }
   $('#clock24').value = String(!!c.clock24);
-  for (const id of ['wakeScreen','showVerse','launchOnBoot','occasions','wordOfDay','showNews']) $('#'+id).checked = c[id] !== false;
+  for (const id of ['wakeScreen','showVerse','launchOnBoot','occasions','wordOfDay','showNews','liveSky']) $('#'+id).checked = c[id] !== false;
   for (const id of ['newsUrl','panelSeconds','teamId','teamName']) $('#'+id).value = c[id] ?? '';
   const tp = Array.from($('#teamPreset').options).find(o => o.value.startsWith(c.teamId + '|'));
   $('#teamPreset').value = c.teamId ? (tp ? tp.value : 'custom') : '';
@@ -306,7 +307,7 @@ async function save(){
     secondLabel: $('#secondLabel').value.trim(), secondTz: $('#secondTz').value,
     nightStart: $('#nightStart').value, nightEnd: $('#nightEnd').value, currencies: $('#currencies').value,
     cameraUrl: $('#cameraUrl').value.trim(), cameraMode: $('#cameraMode').value, icsUrl: $('#icsUrl').value.trim(),
-    occasions: $('#occasions').checked, wordOfDay: $('#wordOfDay').checked, showNews: $('#showNews').checked,
+    occasions: $('#occasions').checked, liveSky: $('#liveSky').checked, wordOfDay: $('#wordOfDay').checked, showNews: $('#showNews').checked,
     newsUrl: $('#newsUrl').value.trim(), panelSeconds: +$('#panelSeconds').value || 20,
     teamId: $('#teamId').value.trim(), teamName: $('#teamName').value.trim(),
     adjust:{}, iqama:{}, adhanOn:{}

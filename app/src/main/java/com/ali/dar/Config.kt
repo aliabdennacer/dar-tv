@@ -41,7 +41,8 @@ object Config {
       "occasions": true,
       "panelSeconds": 20,
       "teamId": "",
-      "teamName": ""
+      "teamName": "",
+      "liveSky": true
     }
     """
 

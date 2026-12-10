@@ -14,21 +14,33 @@ html{font-size:calc(100vw / 120)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{
   height:100vh;overflow:hidden;cursor:none;color:var(--text);
-  background:radial-gradient(110% 90% at 0% 0%,#1b1420 0%,#0b0e14 55%) #0b0e14;
+  background:#0b0e14;
   font-family:Roboto,"Noto Sans Arabic","Noto Naskh Arabic","Droid Arabic Naskh",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 [hidden]{display:none!important}
 
+/* ---------- live sky ---------- */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+
 /* ---------- layout ---------- */
 #stage{position:absolute;inset:2.2rem 2.4rem;display:grid;grid-template-columns:34rem 1fr;
-  grid-template-rows:1fr 11.5rem;gap:1.6rem;transition:transform 3s ease,opacity .8s}
+  grid-template-rows:1fr 14rem;gap:1.2rem;transition:transform 3s ease,opacity .8s}
 #left{display:flex;flex-direction:column;gap:1.1rem;min-height:0}
 #right{position:relative;border-radius:var(--r);overflow:hidden;background:#05070a;min-height:0}
-#prayers{grid-column:1 / 3;display:grid;grid-template-columns:repeat(6,1fr);gap:1rem}
+#pwrap{grid-column:1 / 3;position:relative;padding-top:2.8rem;display:flex;flex-direction:column}
+#prayers{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:1rem}
+#arc{position:absolute;left:0;right:0;top:-.6rem;height:3.6rem;pointer-events:none}
+#arc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#arc .track{fill:none;stroke:rgba(255,255,255,.18);stroke-width:1.5;stroke-dasharray:3 6;vector-effect:non-scaling-stroke}
+#arc .done{fill:none;stroke:url(#arcg);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#arc .body{position:absolute;width:3.6rem;height:3.6rem;transform:translate(-50%,-50%);transition:left 1s linear,top 1s linear;
+  filter:drop-shadow(0 0 .9rem rgba(251,191,36,.55))}
+#arc .body.moon{filter:drop-shadow(0 0 .9rem rgba(160,200,255,.45))}
 
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.3rem 1.5rem}
+.card{background:rgba(12,15,23,.55);border:1px solid var(--line);border-radius:var(--r);padding:1.3rem 1.5rem;
+}
 
 /* ---------- clock ---------- */
 .clock{display:flex;align-items:baseline;gap:.6rem;line-height:.9;margin-top:.2rem}
@@ -48,8 +60,8 @@ body{
 /* ---------- weather ---------- */
 #weather{display:flex;flex-direction:column;gap:1rem}
 .w-main{display:flex;align-items:center;gap:1.2rem}
-.w-icon{width:4.6rem;height:4.6rem;color:var(--gold);flex:none}
-.w-icon svg{width:100%;height:100%}
+.w-icon{width:6.4rem;height:6.4rem;flex:none;margin:-.8rem -.4rem -.8rem -.8rem}
+.w-icon img,.w-icon svg{width:100%;height:100%}
 #w-temp{font-size:4rem;font-weight:300;line-height:1}
 .w-desc{font-size:1.25rem;color:var(--muted);margin-top:.3rem}
 .w-meta{margin-inline-start:auto;display:grid;gap:.35rem;font-size:1.1rem;color:var(--muted);text-align:end}
@@ -57,7 +69,7 @@ body{
 .aqi{display:inline-block;padding:.1rem .6rem;border-radius:.5rem;font-weight:600;color:#111}
 .w-days{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;border-top:1px solid var(--line);padding-top:.9rem}
 .w-day{display:flex;align-items:center;gap:.6rem;font-size:1.1rem;color:var(--muted)}
-.w-day svg{width:1.7rem;height:1.7rem;color:var(--text);flex:none}
+.w-day img{width:2.6rem;height:2.6rem;flex:none;margin:-.4rem -.2rem}
 .w-day b{color:var(--text);font-weight:500}
 
 /* ---------- info panel (rotating pages) ---------- */
@@ -117,7 +129,7 @@ body{
 .slide.on .fg{animation:kb var(--kb,14s) ease-out forwards}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.045)}}
 #photo-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:1rem;text-align:center;padding:3rem;background:
+  gap:1rem;text-align:center;padding:3rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23d9b26f' stroke-opacity='.13' stroke-width='1'%3E%3Crect x='24' y='24' width='40' height='40'/%3E%3Crect x='24' y='24' width='40' height='40' transform='rotate(45 44 44)'/%3E%3Ccircle cx='44' cy='44' r='7'/%3E%3Cpath d='M0 0L24 24M88 0L64 24M0 88L24 64M88 88L64 64'/%3E%3C/g%3E%3C/svg%3E"),
   radial-gradient(60% 60% at 70% 30%,rgba(138,21,56,.35),transparent 70%),
   radial-gradient(50% 60% at 20% 80%,rgba(217,178,111,.18),transparent 70%),#0d1017}
 #photo-empty .big{font-size:2.6rem;font-weight:300}
@@ -147,8 +159,11 @@ body{
 #cam .err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--muted);text-align:center;padding:1rem}
 
 /* ---------- prayers ---------- */
-.p{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.3rem;
-  display:flex;flex-direction:column;justify-content:space-between;transition:all .6s}
+.p{position:relative;background:rgba(12,15,23,.55);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.3rem;
+  display:flex;flex-direction:column;justify-content:space-between;transition:background .6s,border-color .6s,opacity .6s;
+  overflow:hidden}
+.p .ic{position:absolute;inset-inline-end:.7rem;bottom:.6rem;width:3.6rem;height:3.6rem;opacity:.95}
+.p.past .ic{filter:grayscale(.6)}
 .p .names{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
 .p .n1{font-size:1.45rem;font-weight:500}
 .p .n2{font-size:1.1rem;color:var(--muted)}
@@ -170,7 +185,13 @@ body{
 #banner.on{transform:translate(-50%,0)}
 
 #adhan{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
-  background:radial-gradient(60% 60% at 50% 45%,#6e1230,#120509 75%) #120509;text-align:center}
+  background:radial-gradient(60% 60% at 50% 45%,rgba(110,18,48,.92),rgba(18,5,9,.96) 75%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23d9b26f' stroke-opacity='.13' stroke-width='1'%3E%3Crect x='24' y='24' width='40' height='40'/%3E%3Crect x='24' y='24' width='40' height='40' transform='rotate(45 44 44)'/%3E%3Ccircle cx='44' cy='44' r='7'/%3E%3Cpath d='M0 0L24 24M88 0L64 24M0 88L24 64M88 88L64 64'/%3E%3C/g%3E%3C/svg%3E"),#120509;text-align:center}
+#adhan .mosque{width:30rem;height:15rem;margin-bottom:-1rem}
+#adhan .mosque path{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 4s ease forwards}
+#adhan .mosque .fillp{fill:rgba(217,178,111,.12);stroke:none;animation:fadein 2s 3s ease forwards;opacity:0}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
 #adhan .ring{position:absolute;width:38rem;height:38rem;border-radius:50%;border:2px solid rgba(217,178,111,.35);animation:pulse 3s ease-out infinite}
 #adhan .ring.r2{animation-delay:1.5s}
 @keyframes pulse{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
@@ -179,8 +200,9 @@ body{
 #adhan .en{font-size:3rem;font-weight:300}
 #adhan .hint{position:absolute;bottom:3rem;font-size:1.3rem;color:var(--muted)}
 
-#night{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+#night{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:1.2rem;transition:opacity 1.2s}
+#night .nmoon{width:9rem;height:9rem;opacity:.55}
 #night .nclock{font-size:15rem;font-weight:200;color:rgba(255,255,255,.42);line-height:1}
 #night .nline{font-size:1.9rem;color:rgba(217,178,111,.5)}
 #night .ninner{transition:transform 3s ease;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
@@ -193,6 +215,7 @@ body.focus #focus-clock{display:block}
 </style>
 </head>
 <body>
+<canvas id="sky"></canvas>
 
 <div id="stage">
   <section id="left">
@@ -234,7 +257,20 @@ body.focus #focus-clock{display:block}
     <div id="cam" hidden><img alt=""><div class="err" hidden></div><div class="lbl"><i></i><span data-t="camera">Camera</span></div></div>
   </section>
 
-  <section id="prayers"></section>
+  <section id="pwrap">
+    <div id="arc">
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="arcg" x1="0" x2="1"><stop offset="0" stop-color="#d9b26f" stop-opacity=".2"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+          <clipPath id="arcclip"><rect id="arcrect" x="0" y="-50" width="0" height="200"/></clipPath>
+        </defs>
+        <path class="track" id="arctrack"/>
+        <path class="done" id="arcdone" clip-path="url(#arcclip)"/>
+      </svg>
+      <img class="body" id="arcbody" alt="">
+    </div>
+    <section id="prayers"></section>
+  </section>
 </div>
 
 <div id="focus-clock" class="num"></div>
@@ -242,6 +278,10 @@ body.focus #focus-clock{display:block}
 
 <div id="adhan" hidden>
   <div class="ring"></div><div class="ring r2"></div>
+  <svg class="mosque" viewBox="0 0 400 200">
+    <path class="fillp" d="M110 190V120H290V190ZM130 120Q130 66 200 44Q270 66 270 120ZM60 190V140H110V190ZM290 190V140H340V190ZM70 140Q70 112 95 102Q120 112 120 140ZM280 140Q280 112 305 102Q330 112 330 140Z"/>
+    <path d="M10 190H390M110 190V120H290V190M130 120Q130 66 200 44Q270 66 270 120M200 44V24M196 14A7 7 0 1 0 206 24A6 6 0 1 1 196 14M60 190V140H110M290 140H340V190M70 140Q70 112 95 102Q120 112 120 140M280 140Q280 112 305 102Q330 112 330 140M95 102V90M305 102V90M28 190V62H44V190M28 62L36 38L44 62M356 190V62H372V190M356 62L364 38L372 62M26 100H46M354 100H374M180 190V158Q200 140 220 158V190"/>
+  </svg>
   <div class="k" id="adhan-k">Adhan</div>
   <div class="ar" id="adhan-ar"></div>
   <div class="en" id="adhan-en"></div>
@@ -249,7 +289,7 @@ body.focus #focus-clock{display:block}
 </div>
 
 <audio id="radio" preload="none"></audio>
-<div id="night" hidden><div class="ninner"><div class="nclock num" id="n-clock"></div><div class="nline num" id="n-line"></div></div></div>
+<div id="night" hidden><div class="ninner"><img class="nmoon" id="n-moon" alt=""><div class="nclock num" id="n-clock"></div><div class="nline num" id="n-line"></div></div></div>
 
 <script>
 "use strict";
@@ -443,21 +483,34 @@ function renderPrayers(n, d, hj){
     if (m > 0 && n >= times[p] && n < times[p] + m*60000) iqama = p;
   }
   const other = lang === 'ar' ? 'en' : 'ar';
-  const html = ORDER.map(p => {
-    const name = (p==='dhuhr' && friday) ? 'jumuah' : p;
-    let cls = 'p ' + p, status = '', tag = '';
+  const moon = moonIcon(n);
+  const skey = [lang, cfg.clock24, friday, ramadan, moon, ORDER.map(p => times[p]).join(',')].join('|');
+  const box = $('#prayers');
+  if (box.dataset.k !== skey){
+    box.dataset.k = skey;
+    box.innerHTML = ORDER.map(p => {
+      const name = (p==='dhuhr' && friday) ? 'jumuah' : p;
+      const tag = ramadan && p === 'maghrib' ? `<span class="tag">${t('iftar')}</span>` : '';
+      const ap = cfg.clock24 ? '' : (new Date(times[p]).getHours()<12?(lang==='ar'?'ص':'AM'):(lang==='ar'?'م':'PM'));
+      const icon = p === 'isha' ? moon : PRAYER_ICON[p];
+      return `<div class="p ${p}" data-p="${p}">${tag}
+        <div class="names"><span class="n1">${PN[lang][name]}</span><span class="n2">${PN[other][name]}</span></div>
+        <div class="t num">${fmtTime(times[p], false)}<small>${ap}</small></div><div class="s num"></div>
+        <img class="ic" src="/web/icons/${icon}.svg" alt=""></div>`;
+    }).join('');
+  }
+  box.querySelectorAll('.p').forEach(el => {
+    const p = el.dataset.p;
+    let cls = 'p ' + p, status = '';
     if (iqama === p){ cls += ' iqama'; status = `${t('iqamaIn')} ${fmtCount(times[p] + (+cfg.iqama[p])*60000 - n)}`; }
     else if (p === next){ cls += ' next'; status = `${t('in')} ${fmtCount(times[p] - n)}`; }
     else if (times[p] < n) cls += ' past';
-    if (ramadan && p === 'maghrib') tag = t('iftar');
     if (ramadan && p === 'fajr' && !status) status = `${t('imsak')} ${fmtTime(times.fajr - 10*60000)}`;
-    const tm = fmtTime(times[p], false), ap = cfg.clock24 ? '' : (new Date(times[p]).getHours()<12?(lang==='ar'?'ص':'AM'):(lang==='ar'?'م':'PM'));
-    return `<div class="${cls}">${tag?`<span class="tag">${tag}</span>`:''}
-      <div class="names"><span class="n1">${PN[lang][name]}</span><span class="n2">${PN[other][name]}</span></div>
-      <div class="t num">${tm}<small>${ap}</small></div><div class="s num">${status}</div></div>`;
-  }).join('');
-  const box = $('#prayers');
-  if (box.dataset.h !== html){ box.innerHTML = html; box.dataset.h = html; }
+    if (el.className !== cls) el.className = cls;
+    const sEl = el.querySelector('.s');
+    if (sEl.textContent !== status) sEl.textContent = status;
+  });
+  renderArc(n);
 
   // chips: next prayer, second clock, friday / adhkar
   const nt = times[next];
@@ -475,6 +528,130 @@ function renderPrayers(n, d, hj){
   if ($('#chips').dataset.h !== ch){ $('#chips').innerHTML = ch; $('#chips').dataset.h = ch; }
 }
 
+/* ---------- illustrations (Meteocons, MIT) ---------- */
+const PRAYER_ICON = {fajr:'moonset', sunrise:'sunrise', dhuhr:'clear-day', asr:'horizon', maghrib:'sunset'};
+const MOONS = ['moon-new','moon-waxing-crescent','moon-first-quarter','moon-waxing-gibbous','moon-full','moon-waning-gibbous','moon-last-quarter','moon-waning-crescent'];
+function moonIcon(ms){
+  const jd = ms/86400000 + 2440587.5;
+  let ph = ((jd - 2451550.1) / 29.530588853) % 1; if (ph < 0) ph += 1;
+  return MOONS[Math.round(ph*8) % 8];
+}
+function weatherIcon(code, day, dusty){
+  const dn = day ? 'day' : 'night';
+  if (dusty) return 'dust-' + dn;
+  if (code === 0) return 'clear-' + dn;
+  if (code <= 2) return 'partly-cloudy-' + dn;
+  if (code === 3) return 'overcast-' + dn;
+  if (code <= 48) return 'fog-' + dn;
+  if (code <= 57) return 'drizzle';
+  if (code <= 67) return 'rain';
+  if (code <= 77) return 'snow';
+  if (code <= 82) return 'partly-cloudy-' + dn + '-rain';
+  if (code <= 86) return 'snow';
+  return 'thunderstorms-' + dn + '-rain';
+}
+
+/* ---------- sun / moon arc over the prayer cards ---------- */
+const ARC_X0 = 1000*(0.5/6), ARC_X1 = 1000*(5.5/6);
+const arcY = x => 92 - 78*Math.sin(Math.PI * Math.min(1, Math.max(0, (x - ARC_X0)/(ARC_X1 - ARC_X0))));
+(function(){
+  let d = '';
+  for (let i = 0; i <= 60; i++){ const x = ARC_X0 + (ARC_X1-ARC_X0)*i/60; d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + arcY(x).toFixed(1); }
+  $('#arctrack').setAttribute('d', d); $('#arcdone').setAttribute('d', d);
+})();
+function renderArc(n){
+  const td = S.prayers.today, tm = S.prayers.tomorrow;
+  const T = ORDER.map(p => td[p]);
+  let x, night = false;
+  if (n >= T[0] && n <= T[5]){
+    let i = 0; while (i < 4 && n > T[i+1]) i++;
+    const f = (n - T[i]) / (T[i+1] - T[i]);
+    x = 1000*((i + 0.5 + f)/6);
+  } else {
+    night = true;
+    const a = n > T[5] ? T[5] : td.isha - 86400000, b = n > T[5] ? tm.fajr : T[0];
+    x = ARC_X0 + (ARC_X1 - ARC_X0) * Math.min(1, Math.max(0, (n - a)/(b - a)));
+  }
+  const body = $('#arcbody'), icon = night ? moonIcon(n) : 'clear-day';
+  if (body.dataset.i !== icon){ body.dataset.i = icon; body.src = `/web/icons/${icon}.svg`; }
+  body.classList.toggle('moon', night);
+  const rtl = lang === 'ar', vx = rtl ? 1000 - x : x;
+  body.style.left = (vx/10) + '%';
+  body.style.top = (arcY(x)) + '%';
+  $('#arcrect').setAttribute('x', rtl ? vx : 0);
+  $('#arcrect').setAttribute('width', rtl ? 1000 - vx : vx);
+  $('#arcdone').style.stroke = night ? 'rgba(190,210,255,.55)' : '';
+}
+
+/* ---------- live sky behind everything ---------- */
+const sky = $('#sky'), sctx = sky.getContext('2d');
+let stars = [], particles = [], weatherFx = 'none', lastDraw = 0, shooting = null;
+const SKY = {
+  night:['#050916','#10162c'], dawn:['#1a1640','#6b3a5e'], morning:['#24477a','#c98a5e'], day:['#1b4a80','#4a83b6'],
+  afternoon:['#284f80','#c08450'], sunset:['#35214f','#e0784a'], dusk:['#18163a','#4a2c4f']
+};
+function resizeSky(){
+  sky.width = Math.round(innerWidth/2); sky.height = Math.round(innerHeight/2);
+  stars = Array.from({length:150}, () => ({x:Math.random(), y:Math.random()*.8, r:Math.random()*1.1 + .25, p:Math.random()*6.28, s:.4 + Math.random()*1.6}));
+  particles = [];
+}
+addEventListener('resize', resizeSky); resizeSky();
+const hex = c => [1,3,5].map(i => parseInt(c.substr(i,2),16));
+function mix(a, b, f){ const A = hex(a), B = hex(b); return `rgb(${A.map((v,i) => Math.round(v + (B[i]-v)*f)).join(',')})`; }
+function skyState(n){
+  const t = S.prayers.today, M = 60000;
+  const F = [[t.fajr-40*M,'night',1],[t.fajr,'dawn',.6],[t.sunrise,'morning',.05],[t.sunrise+90*M,'day',0],[t.asr,'day',0],
+             [t.maghrib-45*M,'afternoon',0],[t.maghrib,'sunset',.15],[t.maghrib+30*M,'dusk',.6],[t.isha+40*M,'night',1]];
+  if (n <= F[0][0] || n >= F[F.length-1][0]) return {top:SKY.night[0], bot:SKY.night[1], stars:1};
+  for (let i = 0; i < F.length-1; i++){
+    if (n >= F[i][0] && n < F[i+1][0]){
+      const f = (n - F[i][0]) / (F[i+1][0] - F[i][0]), a = SKY[F[i][1]], b = SKY[F[i+1][1]];
+      return {top:mix(a[0],b[0],f), bot:mix(a[1],b[1],f), stars:F[i][2] + (F[i+1][2]-F[i][2])*f};
+    }
+  }
+}
+function drawSky(ts){
+  requestAnimationFrame(drawSky);
+  // ~15 fps is plenty; with "live sky" off it only repaints every 30 s
+  if (!S || ts - lastDraw < (cfg.liveSky === false ? 30000 : 66)) return;
+  lastDraw = ts;
+  const w = sky.width, h = sky.height, st = skyState(now());
+  const g = sctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, st.top); g.addColorStop(1, st.bot);
+  sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
+  sctx.fillStyle = 'rgba(6,8,14,.5)'; sctx.fillRect(0, 0, w, h);   // keep text readable
+  if (st.stars > .02){
+    sctx.fillStyle = '#fff';
+    for (const s of stars){
+      sctx.globalAlpha = st.stars * (.3 + .7*(.5 + .5*Math.sin(ts/1000*s.s + s.p)));
+      sctx.beginPath(); sctx.arc(s.x*w, s.y*h, s.r, 0, 6.283); sctx.fill();
+    }
+    if (!shooting && st.stars > .8 && Math.random() < .002) shooting = {x:Math.random()*w*.7, y:Math.random()*h*.3, l:0};
+    if (shooting){
+      shooting.l += 14;
+      const a = Math.max(0, 1 - shooting.l/260);
+      sctx.globalAlpha = a; sctx.strokeStyle = '#fff'; sctx.lineWidth = 1.2;
+      sctx.beginPath(); sctx.moveTo(shooting.x + shooting.l, shooting.y + shooting.l*.45);
+      sctx.lineTo(shooting.x + shooting.l - 40, shooting.y + shooting.l*.45 - 18); sctx.stroke();
+      if (a <= 0) shooting = null;
+    }
+    sctx.globalAlpha = 1;
+  }
+  if (weatherFx !== 'none'){
+    if (!particles.length) particles = Array.from({length: weatherFx === 'rain' ? 110 : 80}, () => ({x:Math.random()*w, y:Math.random()*h, v:Math.random()}));
+    if (weatherFx === 'rain'){
+      sctx.strokeStyle = 'rgba(170,200,255,.35)'; sctx.lineWidth = 1; sctx.beginPath();
+      for (const q of particles){ sctx.moveTo(q.x, q.y); sctx.lineTo(q.x - 2, q.y + 9); q.y += 7 + q.v*6; q.x -= .6; if (q.y > h){ q.y = -10; q.x = Math.random()*w; } }
+      sctx.stroke();
+    } else {
+      sctx.fillStyle = 'rgba(225,190,140,.4)';
+      for (const q of particles){ sctx.beginPath(); sctx.arc(q.x, q.y, .7 + q.v*1.3, 0, 6.283); sctx.fill();
+        q.x += .5 + q.v*1.2; q.y += Math.sin(ts/900 + q.v*10)*.3; if (q.x > w + 5){ q.x = -5; q.y = Math.random()*h; } }
+    }
+  }
+}
+requestAnimationFrame(drawSky);
+
 /* ---------- night mode ---------- */
 function mins(s){ const [h,m] = String(s||'0:0').split(':').map(Number); return (h||0)*60 + (m||0); }
 function inNight(d){
@@ -488,6 +665,7 @@ function renderNight(n, d){
   $('#night').hidden = !on;
   if (!on) return;
   $('#n-clock').textContent = fmtTime(n, false);
+  const mi = moonIcon(n); if ($('#n-moon').dataset.i !== mi){ $('#n-moon').dataset.i = mi; $('#n-moon').src = `/web/icons/${mi}.svg`; }
   const {times} = dayTimes(n);
   const next = ORDER.find(p => p!=='sunrise' && times[p] > n) || 'fajr';
   $('#n-line').textContent = `${PN[lang][next]} ${fmtTime(times[next])} · ${hijri(n).s}`;
@@ -605,7 +783,11 @@ async function loadWeather(){
     let aq = null;
     try { aq = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${cfg.lat}&longitude=${cfg.lng}&current=us_aqi,dust`)).json(); } catch(e){}
     const c = w.current, [ic, en, ar] = WMO(c.weather_code);
-    $('#w-icon').innerHTML = (ic === 'sun' && !c.is_day) ? IC.moon : IC[ic];
+    const dusty = !!(aq && aq.current && (aq.current.dust||0) > 150);
+    const wi = weatherIcon(c.weather_code, !!c.is_day, dusty);
+    if ($('#w-icon').dataset.i !== wi){ $('#w-icon').dataset.i = wi; $('#w-icon').innerHTML = `<img src="/web/icons/${wi}.svg" alt="">`; }
+    const fx = dusty ? 'dust' : ((c.weather_code >= 51 && c.weather_code <= 67) || (c.weather_code >= 80 && c.weather_code <= 99)) ? 'rain' : 'none';
+    if (fx !== weatherFx){ weatherFx = fx; particles = []; }
     $('#w-temp').textContent = Math.round(c.temperature_2m) + '°';
     let desc = lang === 'ar' ? ar : en;
     const meta = [
@@ -623,7 +805,7 @@ async function loadWeather(){
     $('#w-meta').innerHTML = meta.map(x => `<div>${x}</div>`).join('');
     const days = [1,2,3].map(i => {
       const dt = new Date(w.daily.time[i] + 'T12:00:00');
-      return `<div class="w-day">${IC[WMO(w.daily.weather_code[i])[0]]}<span>${dt.toLocaleDateString(loc(),{weekday:'short'})}<br>
+      return `<div class="w-day"><img src="/web/icons/${weatherIcon(w.daily.weather_code[i], true, false)}.svg" alt=""><span>${dt.toLocaleDateString(loc(),{weekday:'short'})}<br>
         <b class="num">${Math.round(w.daily.temperature_2m_max[i])}°</b> <span class="num">${Math.round(w.daily.temperature_2m_min[i])}°</span></span></div>`;
     }).join('');
     $('#w-days').innerHTML = days;
