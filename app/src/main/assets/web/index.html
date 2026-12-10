@@ -106,6 +106,10 @@ body{
 #np .eq i:nth-child(2){animation-delay:.25s}
 #np .eq i:nth-child(3){animation-delay:.5s}
 @keyframes eq{0%,100%{height:.3rem}50%{height:1rem}}
+#yt{position:absolute;top:4.6rem;inset-inline-end:1.2rem;z-index:4;width:max(24rem,356px);height:max(13.5rem,200px);
+  border-radius:1rem;overflow:hidden;background:#000;border:2px solid rgba(255,255,255,.2);box-shadow:0 1rem 3rem rgba(0,0,0,.5)}
+#yt iframe{width:100%;height:100%;border:0;display:block}
+body.camfull #yt{z-index:6}
 #rk{position:absolute;top:1.2rem;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:.6rem;
   background:linear-gradient(90deg,rgba(217,178,111,.95),rgba(240,205,140,.95));color:#2a1a05;border-radius:99rem;padding:.4rem 1.2rem .4rem .6rem;
   font-size:1.15rem;font-weight:600;box-shadow:0 .6rem 2rem rgba(0,0,0,.35)}
@@ -269,6 +273,7 @@ body.camfull #pdate,body.camfull #verse,body.camfull #np{display:none}
     </div>
     <div id="pdate" hidden></div>
     <div id="rk" hidden><img src="/web/icons/moon-waxing-crescent.svg" alt=""><span id="rk-t"></span></div>
+    <div id="yt" hidden><div id="ytp"></div></div>
     <div id="np" hidden><span class="eq"><i></i><i></i><i></i></span><span id="np-t"></span></div>
     <div id="verse" hidden><div class="ar"></div><div class="en"></div><div class="ref"></div></div>
     <div id="cam" hidden><img alt=""><div class="err" hidden></div><div class="lbl"><i></i><span data-t="camera">Camera</span></div></div>
@@ -326,6 +331,7 @@ const T = {
       log:'log',feed:'Fed',diaper:'Diaper',sleep:'Asleep',wake:'Woke up',meds:'Medicine',ago:'ago',justNow:'just now',sleeping:'sleeping',fed:'fed',
       ramadan:'Ramadan',day:'Day',iftarIn:'Iftar in',imsakIn:'Imsak in',taraweeh:'Taraweeh tonight',khatm:'Quran khatm',ramadanKareem:'Ramadan Kareem',
       imsakCol:'Imsak',iftarCol:'Iftar',dateCol:'Date',
+      youtube:'YouTube',ytErr:'This video can\'t play here — skipping',
       radio:'Quran radio',white:'White noise',pink:'Soft noise',brown:'Deep noise',ocean:'Ocean waves',lullaby:'Lullaby',left:'left'},
   ar:{upcoming:'القادم',today:'اليوم',tomorrow:'غدًا',in:'بعد',iqamaIn:'الإقامة بعد',addPhotos:'أضف صور العائلة',
       openPhone:'افتح هذا العنوان على هاتفك (نفس شبكة الواي فاي)',camera:'الكاميرا',stopHint:'اضغط OK في جهاز التحكم للإيقاف',
@@ -339,6 +345,7 @@ const T = {
       log:'سجل',feed:'رضعة',diaper:'حفاض',sleep:'نوم',wake:'استيقاظ',meds:'دواء',ago:'',justNow:'الآن',sleeping:'نائم',fed:'آخر رضعة',
       ramadan:'رمضان',day:'اليوم',iftarIn:'الإفطار بعد',imsakIn:'الإمساك بعد',taraweeh:'صلاة التراويح الليلة',khatm:'ختمة القرآن',ramadanKareem:'رمضان كريم',
       imsakCol:'الإمساك',iftarCol:'الإفطار',dateCol:'التاريخ',
+      youtube:'يوتيوب',ytErr:'لا يمكن تشغيل هذا الفيديو هنا — التالي',
       radio:'إذاعة القرآن',white:'ضجيج أبيض',pink:'ضجيج هادئ',brown:'ضجيج عميق',ocean:'أمواج البحر',lullaby:'تهويدة',left:'متبقية'}
 };
 const PN = {
@@ -1126,7 +1133,50 @@ function startLullaby(out){
   once();
   lullabyTimer = setInterval(() => { if (t0 - c.currentTime < total) once(); }, 2000);
 }
+/* ---------- YouTube playlist (official player, shown as a small tile) ---------- */
+let ytPlayer = null, ytApi = null;
+function ytLoadApi(){
+  if (ytApi) return ytApi;
+  ytApi = new Promise(res => {
+    window.onYouTubeIframeAPIReady = () => res();
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+  });
+  return ytApi;
+}
+function ytParse(url){
+  try {
+    const u = new URL(url);
+    const list = u.searchParams.get('list') || '';
+    let v = u.searchParams.get('v') || '';
+    if (!v && /youtu\.be$/.test(u.hostname)) v = u.pathname.slice(1);
+    if (!v && u.pathname.startsWith('/shorts/')) v = u.pathname.split('/')[2] || '';
+    return {list, v};
+  } catch(e){ return {list:'', v:''}; }
+}
+async function startYouTube(p, vol){
+  const {list, v} = ytParse(p.url || '');
+  if (!list && !v) return;
+  $('#yt').hidden = false;
+  await ytLoadApi();
+  if (playerKey !== [p.kind, p.type, p.url, p.since].join('|')) return;
+  const vars = {autoplay:1, controls:0, playsinline:1, rel:0, modestbranding:1, origin: location.origin};
+  if (list){ vars.listType = 'playlist'; vars.list = list; vars.loop = 1; }
+  else { vars.loop = 1; vars.playlist = v; }
+  $('#yt').innerHTML = '<div id="ytp"></div>';
+  ytPlayer = new YT.Player('ytp', {
+    videoId: v || undefined, playerVars: vars,
+    events: {
+      onReady: e => { e.target.setVolume(Math.round(vol*100)); if (list && p.shuffle){ e.target.setShuffle(true); } e.target.playVideo(); },
+      onError: () => { localMsg = {text: t('ytErr'), until: now() + 6000}; try { ytPlayer.nextVideo(); } catch(e){} }
+    }
+  });
+}
+function stopYouTube(){
+  try { if (ytPlayer) ytPlayer.destroy(); } catch(e){}
+  ytPlayer = null; $('#yt').hidden = true; $('#yt').innerHTML = '<div id="ytp"></div>';
+}
 function stopAudio(){
+  stopYouTube();
   const a = $('#radio'); a.pause(); a.removeAttribute('src'); a.load(); a.onerror = null;
   clearInterval(lullabyTimer); lullabyTimer = null;
   sources.forEach(x => { try { x.stop(); } catch(e){} }); sources = [];
@@ -1134,6 +1184,7 @@ function stopAudio(){
 }
 function startAudio(p){
   const vol = Math.max(0, Math.min(100, +p.volume || 50)) / 100;
+  if (p.kind === 'youtube'){ startYouTube(p, vol); return; }
   if (p.kind === 'radio'){
     const a = $('#radio');
     a.volume = vol; a.src = p.url;
@@ -1160,13 +1211,15 @@ function applyPlayer(){
   if (key !== playerKey){ stopAudio(); playerKey = key; if (p) startAudio(p); }
   else if (p){
     const vol = Math.max(0, Math.min(100, +p.volume || 50)) / 100;
-    if (p.kind === 'radio') $('#radio').volume = vol; else if (master) master.gain.value = vol;
+    if (p.kind === 'radio') $('#radio').volume = vol;
+    else if (p.kind === 'youtube'){ try { ytPlayer && ytPlayer.setVolume(Math.round(vol*100)); } catch(e){} }
+    else if (master) master.gain.value = vol;
   }
 }
 function renderNp(){
   const p = S && S.player, el = $('#np');
   if (!p){ el.hidden = true; return; }
-  let txt = p.kind === 'radio' ? (p.name || t('radio')) : p.kind === 'lullaby' ? t('lullaby') : t(p.type || 'white');
+  let txt = p.kind === 'radio' ? (p.name || t('radio')) : p.kind === 'youtube' ? (p.name || t('youtube')) : p.kind === 'lullaby' ? t('lullaby') : t(p.type || 'white');
   if (p.until > 0){ const m = Math.max(1, Math.ceil((p.until - now())/60000)); txt += lang === 'ar' ? ` · متبقٍ ${m} د` : ` · ${m} min left`; }
   $('#np-t').textContent = txt;
   el.hidden = false;
@@ -1184,6 +1237,10 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const fwd = (k === 'ArrowRight') !== (lang === 'ar');
     showPhoto(fwd ? 1 : -1); restartPhotoTimer();
+  } else if (k === 'MediaTrackNext' || k === 'MediaFastForward'){
+    e.preventDefault(); try { ytPlayer && ytPlayer.nextVideo(); } catch(err){}
+  } else if (k === 'MediaTrackPrevious' || k === 'MediaRewind'){
+    e.preventDefault(); try { ytPlayer && ytPlayer.previousVideo(); } catch(err){}
   } else if (k === 'MediaPlayPause' || k === 'MediaStop' || k === 'MediaPause'){
     e.preventDefault(); fetch('/api/player', {method:'DELETE'}).then(poll);
   } else if (k === 'ArrowDown'){

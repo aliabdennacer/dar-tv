@@ -21,6 +21,7 @@ object Web {
             cacheMode = WebSettings.LOAD_NO_CACHE
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         }
+        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)
         w.isFocusable = true
         w.isFocusableInTouchMode = true
         w.webViewClient = object : WebViewClient() {

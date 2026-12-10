@@ -112,6 +112,14 @@ section{scroll-margin-top:110px}
   <div class="seg" id="kinds">
     <button data-k="radio">📻 Quran radio</button><button data-k="white">White noise</button><button data-k="pink">Soft noise</button>
     <button data-k="brown">Deep noise</button><button data-k="ocean">🌊 Ocean</button><button data-k="lullaby">🎶 Lullaby</button>
+    <button data-k="youtube" style="grid-column:span 3">▶ YouTube playlist or video</button>
+  </div>
+  <div id="ytBox" hidden>
+    <label>YouTube link</label>
+    <input type="url" id="ytUrl" placeholder="https://www.youtube.com/playlist?list=…">
+    <label>Name on the TV (optional)</label><input type="text" id="ytName" placeholder="Quran — Mishary">
+    <div class="switch"><span>Shuffle</span><input type="checkbox" id="ytShuffle"></div>
+    <div class="hint">Paste a playlist or video link from YouTube (Share → Copy link). It plays through YouTube's own player in a small corner tile, so the dashboard stays on screen. ⏭ / ⏮ on the remote skip tracks.</div>
   </div>
   <div id="radioBox">
     <label>Station</label>
@@ -344,6 +352,7 @@ async function load(){
   $('#ramadanPreview').checked = !!c.ramadanPreview;
   $('#motionStatus').textContent = c.motionWake ? (S.motion && S.motion.ok ? '● Camera motion connected' + (S.motion.last ? ' · last movement ' + new Date(S.motion.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : '') : '○ Not receiving motion yet') : '';
   renderKhatm();
+  if (c.ytUrl && !$('#ytUrl').value) { $('#ytUrl').value = c.ytUrl; $('#ytName').value = c.ytName || ''; }
   $('#volv').textContent = c.adhanVolume;
   $('#preset').innerHTML = '<option value="">Custom</option>' + PRESETS.map((p,i)=>`<option value="${i}" ${p[0]===c.city?'selected':''}>${p[0]}</option>`).join('');
   $('#prows').innerHTML = PRAYERS.map(p => `<div class="prow"><span>${LABEL[p]}<br><span class="tm">${fmt(S.prayers.today[p])}</span></span>
@@ -512,6 +521,7 @@ document.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { kind
 function renderKinds(){
   document.querySelectorAll('#kinds button').forEach(b => b.classList.toggle('on', b.dataset.k === kind));
   $('#radioBox').hidden = kind !== 'radio';
+  $('#ytBox').hidden = kind !== 'youtube';
   if (kind === 'radio' && !radios.length) loadRadios();
 }
 async function loadRadios(){
@@ -529,7 +539,13 @@ function filterRadios(){
   $('#rsel').innerHTML = list.map(x => `<option value="${esc(x.url)}" ${x.url===cur?'selected':''}>${esc(x.name)}</option>`).join('');
 }
 async function play(){
-  const body = {kind: kind === 'radio' || kind === 'lullaby' ? kind : 'noise', type: kind, minutes: +$('#ptimer').value, volume: +$('#pvol').value};
+  const body = {kind: ['radio','lullaby','youtube'].includes(kind) ? kind : 'noise', type: kind, minutes: +$('#ptimer').value, volume: +$('#pvol').value};
+  if (kind === 'youtube'){
+    const url = $('#ytUrl').value.trim();
+    if (!/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(url)){ toast('Paste a YouTube link first'); return; }
+    body.url = url; body.name = $('#ytName').value.trim() || 'YouTube'; body.shuffle = $('#ytShuffle').checked;
+    api('/api/config','POST',{ytUrl: url, ytName: $('#ytName').value.trim()}).catch(()=>{});
+  }
   if (kind === 'radio'){
     const custom = $('#rcustom').value.trim(), opt = $('#rsel').selectedOptions[0];
     body.url = custom || (opt && opt.value);
@@ -544,7 +560,7 @@ function renderPlayer(){
   const p = S.player;
   if (!p){ $('#npnow').textContent = ''; return; }
   const names = {white:'White noise',pink:'Soft noise',brown:'Deep noise',ocean:'Ocean waves'};
-  let t = p.kind === 'radio' ? (p.name||'Quran radio') : p.kind === 'lullaby' ? 'Lullaby' : names[p.type];
+  let t = p.kind === 'radio' ? (p.name||'Quran radio') : p.kind === 'youtube' ? (p.name||'YouTube') : p.kind === 'lullaby' ? 'Lullaby' : names[p.type];
   if (p.until > 0) t += ` · ${Math.max(1, Math.ceil((p.until - Date.now())/60000))} min left`;
   $('#npnow').textContent = '♪ Now playing: ' + t;
   if (p.volume){ $('#pvol').value = p.volume; $('#pvolv').textContent = p.volume; }
