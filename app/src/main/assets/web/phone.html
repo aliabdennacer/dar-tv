@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#0b0e14">
 <title>Dar · TV settings</title>
 <style>
+@font-face{font-family:Manrope;src:url(/web/fonts/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Plex Arabic';src:url(/web/fonts/plex-arabic-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Plex Arabic';src:url(/web/fonts/plex-arabic-600.woff2) format('woff2');font-weight:600 800;font-display:swap}
 :root{--bg:#0b0e14;--card:#141821;--line:#232837;--text:#f4efe6;--muted:#9aa0ad;--gold:#d9b26f;--maroon:#8a1538;--ok:#46c37b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Roboto,"Noto Sans Arabic",sans-serif;padding:0 0 6rem}
@@ -76,6 +79,21 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 #jump::-webkit-scrollbar{display:none}
 #jump a{flex:none;font-size:13px;color:var(--text);text-decoration:none;background:#141821;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
 section{scroll-margin-top:110px}
+/* glass */
+body{font-family:Manrope,'Plex Arabic',system-ui,sans-serif;background:
+  radial-gradient(60% 40% at 10% 0%,rgba(224,160,74,.28),transparent 70%),
+  radial-gradient(50% 40% at 100% 30%,rgba(184,51,94,.22),transparent 70%),
+  radial-gradient(60% 40% at 20% 100%,rgba(44,125,160,.25),transparent 70%),#0a0d14;background-attachment:fixed}
+section{background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.12);
+  border-top-color:rgba(255,255,255,.24);border-radius:22px;box-shadow:0 18px 40px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+header,#jump,#savebar{background:rgba(10,13,20,.55);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+h2{font-weight:700;letter-spacing:.01em}
+input[type=text],input[type=number],input[type=url],input[type=time],input[type=date],select,textarea{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.12)}
+button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+button.primary{background:linear-gradient(135deg,#f0cf8f,#d9a85a);border:0;box-shadow:0 8px 20px -8px rgba(217,168,90,.8)}
+#jump a{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+.since div,.ph,.days label{background:rgba(0,0,0,.25)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1d2230;border:1px solid var(--line);padding:10px 16px;border-radius:12px;transition:.3s;font-size:14px;z-index:10}
 #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
@@ -261,6 +279,10 @@ section{scroll-margin-top:110px}
   <label>Exchange rates (from QAR)</label><input type="text" id="currencies" placeholder="MAD,USD">
   <div class="switch"><span>Show verse / dhikr on photos</span><input type="checkbox" id="showVerse"></div>
   <div class="switch"><span>Open Dar when the TV starts</span><input type="checkbox" id="launchOnBoot"></div>
+  <div class="grid2">
+    <div><label>Theme</label><select id="theme"><option value="gold">Gold</option><option value="emerald">Emerald</option><option value="rose">Rose</option><option value="sapphire">Sapphire</option><option value="auto">Auto — from the photo</option></select></div>
+    <div><label>Glass blur</label><select id="glassBlur"><option value="auto">Auto (off if the TV is slow)</option><option value="on">Always on</option><option value="off">Off — lighter</option></select></div>
+  </div>
   <div class="switch"><span>Live sky animation (turn off if the TV feels slow)</span><input type="checkbox" id="liveSky"></div>
   <div class="switch"><span>Islamic occasions & sunnah fast reminders</span><input type="checkbox" id="occasions"></div>
   <div class="switch"><span>Word of the day (English · Arabic · French)</span><input type="checkbox" id="wordOfDay"></div>
@@ -342,7 +364,7 @@ async function load(){
   }
   $('#clock24').value = String(!!c.clock24);
   for (const id of ['wakeScreen','showVerse','launchOnBoot','occasions','wordOfDay','showNews','liveSky']) $('#'+id).checked = c[id] !== false;
-  for (const id of ['newsUrl','panelSeconds','teamId','teamName']) $('#'+id).value = c[id] ?? '';
+  for (const id of ['newsUrl','panelSeconds','teamId','teamName','theme','glassBlur']) $('#'+id).value = c[id] ?? '';
   const tp = Array.from($('#teamPreset').options).find(o => o.value.startsWith(c.teamId + '|'));
   $('#teamPreset').value = c.teamId ? (tp ? tp.value : 'custom') : '';
   renderLists(); renderPlayer(); renderLog(); loadTelegram();
@@ -384,7 +406,7 @@ async function save(){
     secondLabel: $('#secondLabel').value.trim(), secondTz: $('#secondTz').value,
     nightStart: $('#nightStart').value, nightEnd: $('#nightEnd').value, currencies: $('#currencies').value,
     cameraUrl: $('#cameraUrl').value.trim(), cameraMode: $('#cameraMode').value, icsUrl: $('#icsUrl').value.trim(),
-    occasions: $('#occasions').checked, liveSky: $('#liveSky').checked, wordOfDay: $('#wordOfDay').checked, showNews: $('#showNews').checked,
+    occasions: $('#occasions').checked, liveSky: $('#liveSky').checked, theme: $('#theme').value, glassBlur: $('#glassBlur').value, wordOfDay: $('#wordOfDay').checked, showNews: $('#showNews').checked,
     newsUrl: $('#newsUrl').value.trim(), panelSeconds: +$('#panelSeconds').value || 20,
     teamId: $('#teamId').value.trim(), teamName: $('#teamName').value.trim(),
     announceBefore: +$('#announceBefore').value, voiceLang: $('#voiceLang').value, briefingTime: $('#briefingTime').value,

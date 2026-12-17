@@ -54,7 +54,9 @@ object Config {
       "khatm": 0,
       "ramadanPreview": false,
       "motionWake": false,
-      "motionIdleMinutes": 15
+      "motionIdleMinutes": 15,
+      "theme": "gold",
+      "glassBlur": "auto"
     }
     """
 

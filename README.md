@@ -17,6 +17,8 @@ Turns a TV with an Android TV stick (built for the Xiaomi TV Stick) into a home 
 - **Sound on the TV**: Quran radio (stations from mp3quran.net), a YouTube playlist or video (paste the link; it plays in YouTube's official player as a small corner tile), white, soft and deep noise, ocean waves or a music-box lullaby, with a sleep timer. It pauses for the adhan
 - **Photo dates** and "On this day" memories
 - **Live design**: the background sky follows the real sun (dawn, day, sunset, then night with twinkling stars and the odd shooting star). A sun or moon travels an arc over the prayer cards, the moon shows tonight's real phase, rain and dust appear on screen when the weather says so, and the adhan screen draws a mosque illustration in gold
+- **Glass design**: frosted-glass cards over soft aurora light that drifts behind them, a glowing animated edge on the next prayer, and themes (Gold, Emerald, Rose, Sapphire, or Auto, which takes its colour from the photo on screen). Live blur switches itself off on TVs that are too slow for it
+- Fonts: Manrope, IBM Plex Sans Arabic and Amiri Quran (SIL Open Font Licence, included in `assets/web/fonts`)
 - Animated illustrations from [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT licence, included in `assets/web/icons`)
 - **Telegram bot**: family members send photos, messages, `/shop milk`, `/feed` and more to the TV from anywhere. Only chats you approve on the phone page are accepted
 - **Spoken announcements**: "Asr in 10 minutes", a morning briefing (time, weather, today's events, next prayer) and spoken reminders, in Arabic or English, using the TV's own voice

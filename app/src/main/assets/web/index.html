@@ -232,6 +232,134 @@ body.focus #pdate{top:7.5rem}
 body.camfull #pdate,body.camfull #verse,body.camfull #np{display:none}
 #focus-clock{display:none;position:fixed;top:2rem;inset-inline-start:2.4rem;z-index:6;font-size:3.4rem;font-weight:300;
   text-shadow:0 .2rem 1.2rem rgba(0,0,0,.6)}
+
+/* ===================================================================
+   GLASS THEME — frosted glass, aurora light, premium type
+   =================================================================== */
+@font-face{font-family:Manrope;src:url(/web/fonts/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Plex Arabic';src:url(/web/fonts/plex-arabic-300.woff2) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'Plex Arabic';src:url(/web/fonts/plex-arabic-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Plex Arabic';src:url(/web/fonts/plex-arabic-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Plex Arabic';src:url(/web/fonts/plex-arabic-600.woff2) format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Amiri Quran';src:url(/web/fonts/amiri-quran.woff2) format('woff2');font-display:swap}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{
+  --accent:#e8c27a; --accent-rgb:232,194,122; --gold:var(--accent);
+  --stroke:rgba(255,255,255,.14); --stroke-hi:rgba(255,255,255,.32);
+  --glass-bg:linear-gradient(150deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.045) 45%,rgba(255,255,255,.07) 100%);
+  --glass-shadow:0 1.8rem 3.6rem -1.2rem rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.05);
+  --r:1.75rem; --blur:30px;
+}
+body{font-family:Manrope,'Plex Arabic',Roboto,system-ui,sans-serif;letter-spacing:.005em}
+[dir=rtl] body,[lang=ar] body{font-family:'Plex Arabic',Manrope,sans-serif}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* glass surfaces */
+.card,.p,.chip,#np,#pdate,#banner,#cam,#yt{
+  background:var(--glass-bg);border:1px solid var(--stroke);border-top-color:var(--stroke-hi);
+  box-shadow:var(--glass-shadow)}
+.card,.p{border-radius:var(--r);background:radial-gradient(130% 70% at 0% 0%,rgba(255,255,255,.13),transparent 60%),var(--glass-bg)}
+body.blur .card,body.blur .p,body.blur .chip,body.blur #np,body.blur #pdate,body.blur #banner,body.blur #verse{
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(175%);backdrop-filter:blur(var(--blur)) saturate(175%)}
+body:not(.blur) .card,body:not(.blur) .p{background:radial-gradient(130% 70% at 0% 0%,rgba(255,255,255,.12),transparent 60%),
+  linear-gradient(150deg,rgba(34,38,52,.78),rgba(18,21,30,.72))}
+
+/* clock & dates */
+#hhmm{font-size:9.2rem;font-weight:200;letter-spacing:-.35rem;background:linear-gradient(180deg,#ffffff 30%,#f1dfbd 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .4rem 1.6rem rgba(0,0,0,.35))}
+#sec{font-weight:300;color:rgba(255,255,255,.55)}
+#ampm{font-weight:600;letter-spacing:.12rem;color:rgba(var(--accent-rgb),.9)}
+#greg{font-weight:500;font-size:1.7rem;letter-spacing:.01em}
+#hijri{color:var(--accent);font-weight:500}
+.chip{border-radius:99rem;color:rgba(255,255,255,.72);font-weight:500}
+.chip b{color:#fff;font-weight:600}
+.chip.gold{background:linear-gradient(135deg,rgba(var(--accent-rgb),.34),rgba(var(--accent-rgb),.12));border-color:rgba(var(--accent-rgb),.55);
+  color:#fff;box-shadow:0 .8rem 2rem -.6rem rgba(var(--accent-rgb),.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.chip.gold b{color:#fff}
+
+/* weather */
+#w-temp{font-weight:200;background:linear-gradient(180deg,#fff,#cfe2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.w-icon{filter:drop-shadow(0 .6rem 1.4rem rgba(0,0,0,.35))}
+.w-days{border-top-color:rgba(255,255,255,.1)}
+.aqi{border-radius:99rem;padding:.05rem .65rem}
+
+/* info panel */
+.h{color:rgba(255,255,255,.5);font-weight:700;font-size:1rem;letter-spacing:.2rem}
+.dots i.on{background:var(--accent);box-shadow:0 0 .6rem rgba(var(--accent-rgb),.8);width:1.2rem;border-radius:99rem}
+.dots i{transition:all .4s}
+.ag-when{color:var(--accent);font-weight:600}
+.ag-title{font-weight:500}
+
+/* photo frame */
+#right{border-radius:2.1rem;border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 2.4rem 5rem -1.5rem rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+#right::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -12rem 10rem -10rem rgba(0,0,0,.35)}
+#verse{left:1.6rem;right:1.6rem;bottom:1.6rem;padding:1.2rem 1.8rem 1.1rem;border-radius:1.5rem;
+  background:linear-gradient(150deg,rgba(10,12,18,.5),rgba(10,12,18,.32));border:1px solid rgba(255,255,255,.14);
+  border-top-color:rgba(255,255,255,.26);box-shadow:0 1.2rem 3rem -1rem rgba(0,0,0,.6);z-index:2}
+#verse .ar{font-family:'Amiri Quran','Noto Naskh Arabic',serif;font-size:2.5rem;line-height:1.8}
+#verse .ref{color:var(--accent);font-weight:600}
+#pdate{border-radius:99rem;color:#fff;font-weight:500}
+#pdate.otd{background:linear-gradient(135deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.75));color:#1d1406;border-color:rgba(255,255,255,.5)}
+#np{border-radius:99rem;color:#fff;font-weight:500}
+#cam,#yt{border-radius:1.3rem;border-color:rgba(255,255,255,.28)}
+#rk{background:linear-gradient(135deg,rgba(var(--accent-rgb),.96),rgba(255,235,190,.92));box-shadow:0 1rem 2.4rem -.6rem rgba(var(--accent-rgb),.6),inset 0 1px 0 #fff}
+#photo-empty .url{color:var(--accent);border-color:rgba(var(--accent-rgb),.45);background:rgba(255,255,255,.05)}
+
+/* prayer cards */
+.p .n1{font-weight:600}
+.p .t{font-weight:200;letter-spacing:-.08rem}
+.p .t small{font-weight:600;letter-spacing:.08rem;font-size:1.05rem}
+.p .ic{width:3.3rem;height:3.3rem;padding:.3rem;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.p.past{opacity:.5}
+.p.next{background:radial-gradient(120% 90% at 50% 0%,rgba(var(--accent-rgb),.38),transparent 70%),
+  linear-gradient(150deg,rgba(var(--accent-rgb),.24),rgba(255,255,255,.04));border-color:rgba(var(--accent-rgb),.65);
+  box-shadow:0 1.8rem 3.8rem -1.2rem rgba(var(--accent-rgb),.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.p.next .t{background:linear-gradient(180deg,#fff,#ffe7b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p.next .s{color:#fff}
+.p.next::after,.p.iqama::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--ang),transparent 0 62%,rgba(255,244,214,.95) 76%,transparent 90%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 7s linear infinite}
+.p.iqama{background:radial-gradient(120% 90% at 50% 0%,rgba(214,70,120,.5),transparent 70%),linear-gradient(150deg,rgba(138,21,56,.5),rgba(255,255,255,.04));
+  border-color:rgba(240,120,160,.6);box-shadow:0 1.8rem 3.8rem -1.2rem rgba(200,40,90,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.p.iqama::after{background:conic-gradient(from var(--ang),transparent 0 62%,rgba(255,200,220,.95) 76%,transparent 90%)}
+@keyframes spin{to{--ang:360deg}}
+.p .tag{background:linear-gradient(135deg,var(--accent),#fff0cc);border-radius:99rem;padding:.15rem .7rem;box-shadow:0 .4rem 1rem rgba(0,0,0,.3)}
+
+/* sun arc */
+#arc .track{stroke:rgba(255,255,255,.22)}
+#arc .body{filter:drop-shadow(0 0 1.2rem rgba(var(--accent-rgb),.85)) drop-shadow(0 0 2.6rem rgba(var(--accent-rgb),.45))}
+
+/* overlays */
+#banner{border-radius:1.6rem;color:#fff;font-weight:500;border-color:rgba(var(--accent-rgb),.55);
+  box-shadow:0 2rem 5rem -1rem rgba(0,0,0,.7),0 0 0 1px rgba(var(--accent-rgb),.2),inset 0 1px 0 rgba(255,255,255,.3)}
+#adhan{-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  background:radial-gradient(60% 60% at 50% 45%,rgba(120,20,52,.82),rgba(16,4,8,.9) 78%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23d9b26f' stroke-opacity='.13' stroke-width='1'%3E%3Crect x='24' y='24' width='40' height='40'/%3E%3Crect x='24' y='24' width='40' height='40' transform='rotate(45 44 44)'/%3E%3Ccircle cx='44' cy='44' r='7'/%3E%3Cpath d='M0 0L24 24M88 0L64 24M0 88L24 64M88 88L64 64'/%3E%3C/g%3E%3C/svg%3E")}
+#adhan .ar{font-family:'Plex Arabic',sans-serif;font-weight:300;font-size:7.6rem}
+#adhan .en{font-weight:200;letter-spacing:.06em}
+#adhan .k{font-weight:700}
+#night .nclock{font-weight:200;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.28));-webkit-background-clip:text;background-clip:text;color:transparent}
+#focus-clock{font-weight:200}
+
+.dline{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:.15rem}
+#tz2{font-size:1.25rem;color:rgba(255,255,255,.62);font-weight:500;white-space:nowrap}
+#hhmm{font-size:8.4rem}
+#left{gap:1rem}
+.card{padding:1.15rem 1.4rem}
+.w-days{padding-top:.75rem}
+#weather{gap:.8rem}
+.w-icon{width:5.8rem;height:5.8rem}
+#w-temp{font-size:3.7rem}
+.chip{font-size:1.1rem;padding:.42rem .9rem}
+#verse{padding:1rem 1.6rem .95rem}
+#verse .ar{font-size:2.25rem;line-height:1.65}
+#verse .en{font-size:1.1rem}
+
+#chips{flex-wrap:nowrap;overflow:hidden;min-height:2.6rem}
+#chips .chip{flex:none}
 </style>
 </head>
 <body>
@@ -242,7 +370,7 @@ body.camfull #pdate,body.camfull #verse,body.camfull #np{display:none}
     <div>
       <div class="clock num"><span id="hhmm">--:--</span><div class="clock-side"><span id="sec">00</span><span id="ampm"></span></div></div>
       <div id="greg"></div>
-      <div id="hijri"></div>
+      <div class="dline"><span id="hijri"></span><span id="tz2" class="num"></span></div>
     </div>
     <div class="row" id="chips"></div>
 
@@ -459,8 +587,58 @@ async function poll(){
   } catch(e){}
 }
 
+/* ---------- glass themes ---------- */
+const THEMES = {
+  gold:     {accent:'#e8c27a', orbs:['#e0a04a','#b8335e','#2c7da0']},
+  emerald:  {accent:'#62d6a8', orbs:['#1c9c78','#2563b8','#c9a24a']},
+  rose:     {accent:'#f3a6bd', orbs:['#c2416b','#7a4dd0','#e3a14f']},
+  sapphire: {accent:'#8db6ff', orbs:['#3657d8','#17a9bd','#9a4dd0']}
+};
+let orbColors = THEMES.gold.orbs.slice(), photoAccent = null;
+function hexRgb(h){ return [1,3,5].map(i => parseInt(h.substr(i,2),16)); }
+function setAccent(hex){
+  const [r,g,b] = hexRgb(hex);
+  const st = document.documentElement.style;
+  st.setProperty('--accent', hex); st.setProperty('--accent-rgb', `${r},${g},${b}`);
+}
+function applyTheme(){
+  const name = cfg.theme || 'gold';
+  if (name === 'auto' && photoAccent){ setAccent(photoAccent.accent); orbColors = photoAccent.orbs; return; }
+  const th = THEMES[name] || THEMES.gold;
+  setAccent(th.accent); orbColors = th.orbs.slice();
+}
+// "Auto" theme: pick the richest colour of the photo on screen
+function tintFromPhoto(img){
+  if ((cfg.theme || 'gold') !== 'auto') return;
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 24;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data;
+    let best = null, bestScore = -1;
+    for (let i = 0; i < d.length; i += 4){
+      const r = d[i], g = d[i+1], b = d[i+2], mx = Math.max(r,g,b), mn = Math.min(r,g,b);
+      const sat = mx ? (mx - mn)/mx : 0, score = sat * (mx/255) * (mx > 60 ? 1 : .2);
+      if (score > bestScore){ bestScore = score; best = [r,g,b]; }
+    }
+    if (!best) return;
+    const lift = v => Math.round(v + (255 - v) * .45);
+    const hex = v => v.toString(16).padStart(2,'0');
+    const acc = '#' + best.map(lift).map(hex).join('');
+    const base = '#' + best.map(hex).join('');
+    photoAccent = {accent: acc, orbs: [base, THEMES.gold.orbs[1], THEMES.gold.orbs[2]]};
+    applyTheme();
+  } catch(e){}
+}
+// Live blur only where the TV can keep up; otherwise a lighter glass look
+function applyBlur(){
+  const mode = cfg.glassBlur || 'auto';
+  let slow = false; try { slow = localStorage.getItem('darSlow') === '1'; } catch(e){}
+  document.body.classList.toggle('blur', mode === 'on' || (mode === 'auto' && !slow));
+}
+
 function applyConfig(){
   lang = cfg.lang === 'ar' ? 'ar' : 'en';
+  applyTheme(); applyBlur();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
@@ -553,12 +731,14 @@ function renderPrayers(n, d, hj){
     if (n >= td0.fajr && n < td0.maghrib) chips.push(`<span class="chip gold big">${t('iftarIn')} <b class="num">${fmtCount(td0.maghrib - n)}</b></span>`);
     else { const im = (n < td0.fajr ? td0.fajr : tm0.fajr) - 10*60000; chips.push(`<span class="chip gold big">${t('imsakIn')} <b class="num">${fmtCount(im - n)}</b></span>`); }
   } else chips.push(`<span class="chip gold">${t('next')} · <b>${PN[lang][next==='dhuhr'&&friday?'jumuah':next]}</b> ${fmtCount(nt - n)}</span>`);
+  let tz2 = '';
   if (cfg.secondTz){
     try {
-      const s = new Date(n).toLocaleTimeString(cfg.clock24?'en-GB':'en-US',{timeZone:cfg.secondTz,hour:'numeric',minute:'2-digit',hour12:!cfg.clock24});
-      chips.push(`<span class="chip">${cfg.secondLabel||cfg.secondTz} <b class="num">${s}</b></span>`);
+      const s2 = new Date(n).toLocaleTimeString(cfg.clock24?'en-GB':'en-US',{timeZone:cfg.secondTz,hour:'numeric',minute:'2-digit',hour12:!cfg.clock24});
+      tz2 = `${cfg.secondLabel||cfg.secondTz} ${s2}`;
     } catch(e){}
   }
+  if ($('#tz2').textContent !== tz2) $('#tz2').textContent = tz2;
   const ctx = contextChip(n, d, friday, ramadan);
   if (ctx) chips.push(ctx);
   const lc = logChip(n); if (lc) chips.push(lc);
@@ -566,7 +746,7 @@ function renderPrayers(n, d, hj){
   rk.hidden = !ramadan;
   if (ramadan){ const tx = `${t('ramadanKareem')} · ${t('day')} ${hparts(n).d}`; if ($('#rk-t').textContent !== tx) $('#rk-t').textContent = tx; }
   const ch = chips.join('');
-  if ($('#chips').dataset.h !== ch){ $('#chips').innerHTML = ch; $('#chips').dataset.h = ch; }
+  if ($('#chips').dataset.h !== ch){ $('#chips').innerHTML = ch; $('#chips').dataset.h = ch; fitChips(); }
 }
 
 /* ---------- illustrations (Meteocons, MIT) ---------- */
@@ -660,7 +840,22 @@ function drawSky(ts){
   const g = sctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, st.top); g.addColorStop(1, st.bot);
   sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
-  sctx.fillStyle = 'rgba(6,8,14,.5)'; sctx.fillRect(0, 0, w, h);   // keep text readable
+  // aurora: three soft orbs of light drifting behind the glass
+  const tt = ts / 1000;
+  sctx.globalCompositeOperation = 'screen';
+  orbColors.forEach((col, i) => {
+    const ox = w * (0.18 + 0.32*i + 0.08*Math.sin(tt/23 + i*2.1));
+    const oy = h * (0.35 + 0.22*Math.sin(tt/31 + i*1.7));
+    const rad = Math.max(w, h) * (0.42 + 0.06*Math.sin(tt/19 + i));
+    const [r,g,b] = hexRgb(col);
+    const gr = sctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
+    gr.addColorStop(0, `rgba(${r},${g},${b},${0.42 - st.stars*0.14})`);
+    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    sctx.fillStyle = gr; sctx.fillRect(0, 0, w, h);
+  });
+  sctx.globalCompositeOperation = 'source-over';
+  sctx.fillStyle = 'rgba(6,8,14,.46)'; sctx.fillRect(0, 0, w, h);   // keep text readable
+  watchSpeed(ts);
   if (st.stars > .02){
     sctx.fillStyle = '#fff';
     for (const s of stars){
@@ -689,6 +884,19 @@ function drawSky(ts){
       for (const q of particles){ sctx.beginPath(); sctx.arc(q.x, q.y, .7 + q.v*1.3, 0, 6.283); sctx.fill();
         q.x += .5 + q.v*1.2; q.y += Math.sin(ts/900 + q.v*10)*.3; if (q.x > w + 5){ q.x = -5; q.y = Math.random()*h; } }
     }
+  }
+}
+// If the TV can't hold ~20 fps with live blur, switch to the lighter glass for good
+let fpsT0 = 0, fpsN = 0, fpsChecks = 0;
+function watchSpeed(ts){
+  if ((cfg.glassBlur || 'auto') !== 'auto' || !document.body.classList.contains('blur')) return;
+  if (!fpsT0){ fpsT0 = ts; fpsN = 0; return; }
+  fpsN++;
+  if (ts - fpsT0 >= 8000){
+    const fps = fpsN / ((ts - fpsT0)/1000);
+    fpsChecks++;
+    if (fps < 10 && fpsChecks >= 2){ try { localStorage.setItem('darSlow','1'); } catch(e){} applyBlur(); }
+    fpsT0 = ts; fpsN = 0;
   }
 }
 requestAnimationFrame(drawSky);
@@ -767,6 +975,7 @@ function showPhoto(step){
     nxt.classList.add('on'); slides[slideOn].classList.remove('on');
     slideOn ^= 1;
     photoCaption(photoList[photoIdx]);
+    tintFromPhoto(img);
   };
   img.src = url;
 }
@@ -1019,6 +1228,16 @@ function renderPanel(advance){
     body.classList.remove('fade');
   };
   if (advance && P.length > 1){ body.classList.add('fade'); setTimeout(swap, 500); } else swap();
+}
+// chips stay on one line: the least important ones (last) hide when there's no room
+function fitChips(){
+  const row = $('#chips'), box = row.getBoundingClientRect();
+  const kids = Array.from(row.children);
+  kids.forEach(k => k.style.display = '');
+  for (let i = kids.length - 1; i > 0; i--){
+    const r = kids[i].getBoundingClientRect();
+    if (r.top > box.top + 4 || r.right > box.right + 1 || r.left < box.left - 1) kids[i].style.display = 'none'; else break;
+  }
 }
 // hide list rows that don't fully fit in the card
 function fitPanel(){

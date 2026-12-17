@@ -169,6 +169,9 @@ class DashboardServer(private val ctx: Context, private val port: Int) {
         "webp" -> "image/webp"
         "gif" -> "image/gif"
         "svg" -> "image/svg+xml"
+        "woff2" -> "font/woff2"
+        "woff" -> "font/woff"
+        "mp3" -> "audio/mpeg"
         else -> "application/octet-stream"
     }
 
